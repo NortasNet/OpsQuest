@@ -5,22 +5,26 @@ import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/theme.dart';
+import '../core/theory_models.dart';
 import '../engine/sim_engine.dart';
 import '../engine/validator.dart';
 import 'debrief_sheet.dart';
 import 'file_editor_sheet.dart';
 import 'glossary_sheet.dart';
+import 'theory_lesson_screen.dart';
 import 'topology_view.dart';
 
 class GameScreen extends StatefulWidget {
   final LevelDef level;
   final List<LevelDef> allLevels;
+  final List<TheoryLesson> lessons;
   final ProgressStore store;
 
   const GameScreen({
     super.key,
     required this.level,
     required this.allLevels,
+    this.lessons = const [],
     required this.store,
   });
 
@@ -559,14 +563,35 @@ class _GameScreenState extends State<GameScreen> {
             icon: const Icon(Icons.lightbulb_outline_rounded, color: OpsColors.amber, size: 21),
           ),
           IconButton(
-            tooltip: s.cheatSheet,
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: OpsColors.surface,
-              builder: (_) => GlossarySheet(strings: s),
-            ),
-            icon: const Icon(Icons.menu_book_rounded, color: OpsColors.textSecondary, size: 20),
+            tooltip: s.openTheory,
+            onPressed: () {
+              if (widget.lessons.isEmpty) {
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: OpsColors.surface,
+                  builder: (_) => GlossarySheet(strings: s),
+                );
+                return;
+              }
+              final match = widget.lessons.firstWhere(
+                (l) => l.relatedLevelIds.contains(_level.id),
+                orElse: () => widget.lessons.firstWhere(
+                  (l) => l.track == _level.module,
+                  orElse: () => widget.lessons.first,
+                ),
+              );
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TheoryLessonScreen(
+                    lesson: match,
+                    allLevels: widget.allLevels,
+                    store: widget.store,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.menu_book_rounded, color: OpsColors.violet, size: 20),
           ),
           IconButton(
             tooltip: s.resetLevel,

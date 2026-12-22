@@ -9,12 +9,14 @@ class ProgressStore extends ChangeNotifier {
   static const _kDifficulty = 'opsquest.difficulty';
   static const _kXp = 'opsquest.xp';
   static const _kProgress = 'opsquest.progress';
+  static const _kLessons = 'opsquest.lessons';
 
   SharedPreferences? _prefs;
   AppLanguage language = AppLanguage.ru;
   Difficulty difficulty = Difficulty.easy;
   int xp = 0;
   final Map<String, LevelProgress> completed = {};
+  final Set<String> completedLessons = {};
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
@@ -35,6 +37,10 @@ class ProgressStore extends ChangeNotifier {
         // Ignore corrupted cache
       }
     }
+    final savedLessons = _prefs?.getStringList(_kLessons) ?? const [];
+    completedLessons
+      ..clear()
+      ..addAll(savedLessons);
     notifyListeners();
   }
 
@@ -84,11 +90,23 @@ class ProgressStore extends ChangeNotifier {
     return earned;
   }
 
+  Future<bool> markLessonComplete(String lessonId, int xpReward) async {
+    if (completedLessons.contains(lessonId)) return false;
+    completedLessons.add(lessonId);
+    xp += xpReward;
+    await _prefs?.setInt(_kXp, xp);
+    await _prefs?.setStringList(_kLessons, completedLessons.toList());
+    notifyListeners();
+    return true;
+  }
+
   Future<void> resetAll() async {
     xp = 0;
     completed.clear();
+    completedLessons.clear();
     await _prefs?.remove(_kXp);
     await _prefs?.remove(_kProgress);
+    await _prefs?.remove(_kLessons);
     notifyListeners();
   }
 }

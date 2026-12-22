@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:opsquest/core/i18n.dart';
 import 'package:opsquest/core/models.dart';
+import 'package:opsquest/core/theory_models.dart';
 import 'package:opsquest/engine/levels_loader.dart';
 import 'package:opsquest/engine/sim_engine.dart';
+import 'package:opsquest/engine/theory_loader.dart';
 import 'package:opsquest/engine/validator.dart';
 
 void main() {
@@ -47,6 +49,26 @@ void main() {
         isTrue,
         reason: '${level.id} failed checks after solution: $failed',
       );
+    }
+
+    // Validate theory curriculum integrity & links
+    final levelIds = allLevels.map((l) => l.id).toSet();
+    final theoryFile = File(TheoryLoader.assetPath);
+    expect(theoryFile.existsSync(), isTrue, reason: 'Missing theory curriculum JSON');
+    final rawLessons = jsonDecode(theoryFile.readAsStringSync()) as List<dynamic>;
+    expect(rawLessons.length, greaterThanOrEqualTo(8));
+    for (final raw in rawLessons) {
+      final lesson = TheoryLesson.fromJson(raw as Map<String, dynamic>);
+      expect(lesson.title.ru, isNotEmpty, reason: '${lesson.id}: missing RU title');
+      expect(lesson.title.en, isNotEmpty, reason: '${lesson.id}: missing EN title');
+      expect(lesson.sections, isNotEmpty, reason: '${lesson.id}: missing sections');
+      for (final q in lesson.quiz) {
+        expect(q.options.length, greaterThanOrEqualTo(2));
+        expect(q.correctIndex, inInclusiveRange(0, q.options.length - 1));
+      }
+      for (final rel in lesson.relatedLevelIds) {
+        expect(levelIds.contains(rel), isTrue, reason: '${lesson.id}: unknown level $rel');
+      }
     }
   });
 }

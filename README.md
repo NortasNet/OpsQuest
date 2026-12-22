@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon/opsquest_icon.png" width="110" alt="OpsQuest Icon" />
+</p>
+
 # OpsQuest
 
 **Interactive DevOps & SysAdmin game simulator for Android (RU / EN).**
@@ -23,7 +27,8 @@ Learn Linux, systemd, networking, Nginx, Docker, Docker Compose, rollbacks, and 
   3. **Networking & Nginx:** `502 Bad Gateway` (`ss -tulpn`/`nginx -s reload`), broken DNS (`dig`/`/etc/hosts`)
   4. **Docker & Compose:** `docker run -p`, CrashLoop missing `ENV` (`docker logs`), Compose DNS + persistent volume
   5. **CI/CD & On-Call:** production release rollback (`git log`/image tag), OOMKill `137` memory limit & `docker image prune`
-- **Built-in Cheat Sheet / Шпаргалка** & persistent XP / Stars / Ranks.
+- **Ops Academy / Теория (8 interactive lessons, RU/EN):** Linux filesystem, interactive `chmod rwx` calculator, systemd & signals, HTTP/Nginx 502 request flow, VM vs Docker layers, Docker Compose DNS & Volumes, CI/CD & Rollbacks, SRE Golden Signals + mini-quizzes and one-tap copyable commands.
+- **Built-in Cheat Sheet / Шпаргалка** (copy on tap), custom launcher icon, bottom navigation bar (`Play` / `Academy` / `Commands`), circular mastery progress ring & persistent XP / Stars / Ranks.
 - **Community-Friendly JSON Levels:** add new levels via Pull Request — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---

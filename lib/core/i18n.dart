@@ -185,6 +185,32 @@ class Strings {
   String get difficultyShortEasy => isRu ? 'Easy' : 'Easy';
   String get difficultyShortNormal => isRu ? 'Normal' : 'Normal';
   String get difficultyShortHard => isRu ? 'Hard' : 'Hard';
+
+  // Navigation & Academy / Theory
+  String get navPlay => isRu ? 'Игра' : 'Play';
+  String get navTheory => isRu ? 'Теория' : 'Academy';
+  String get navCheat => isRu ? 'Команды' : 'Commands';
+  String get academyTitle => isRu ? 'Академия Ops' : 'Ops Academy';
+  String get academySubtitle => isRu
+      ? 'Краткая теория, схемы, частые грабли и мини-квизы'
+      : 'Bite-sized theory, visual diagrams, pitfalls & quizzes';
+  String get readTimeMin => isRu ? 'мин' : 'min';
+  String get lessonRead => isRu ? 'Изучено' : 'Mastered';
+  String get markRead => isRu ? 'Завершить урок (+XP)' : 'Complete Lesson (+XP)';
+  String get analogyLabel => isRu ? 'Простая аналогия' : 'Simple analogy';
+  String get pitfallsLabel => isRu ? 'Частые грабли' : 'Common pitfalls';
+  String get avoidLabel => isRu ? 'Не делай так' : 'Avoid';
+  String get doLabel => isRu ? 'Делай так' : 'Do instead';
+  String get quickQuiz => isRu ? 'Проверь себя' : 'Quick check';
+  String get practiceNow => isRu ? 'Практика по теме' : 'Practice mission';
+  String get copiedCmd => isRu ? 'Команда скопирована' : 'Command copied';
+  String get openTheory => isRu ? 'Теория' : 'Theory';
+  String get lessonsProgress => isRu ? 'Уроки' : 'Lessons';
+  String get quizCorrect => isRu ? 'Верно!' : 'Correct!';
+  String get quizWrong => isRu ? 'Почти! Попробуй ещё' : 'Not quite — try again';
+  String get lessonXpToast => isRu ? 'Урок изучен!' : 'Lesson mastered!';
+  String get filterAll => isRu ? 'Все' : 'All';
+  String get visualMap => isRu ? 'Визуальная схема' : 'Visual diagram';
 }
 
 class AppLocaleController extends ChangeNotifier {

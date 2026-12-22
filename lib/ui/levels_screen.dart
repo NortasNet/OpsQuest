@@ -3,17 +3,20 @@ import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/progress_store.dart';
 import '../core/theme.dart';
+import '../core/theory_models.dart';
 import '../engine/levels_loader.dart';
 import 'game_screen.dart';
 
 class LevelsScreen extends StatelessWidget {
   final List<LevelDef> levels;
+  final List<TheoryLesson> lessons;
   final ProgressStore store;
   final String? initialModule;
 
   const LevelsScreen({
     super.key,
     required this.levels,
+    this.lessons = const [],
     required this.store,
     this.initialModule,
   });
@@ -129,7 +132,12 @@ class LevelsScreen extends StatelessWidget {
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => GameScreen(level: lvl, allLevels: levels, store: store),
+                builder: (_) => GameScreen(
+                  level: lvl,
+                  allLevels: levels,
+                  lessons: lessons,
+                  store: store,
+                ),
               ),
             );
           },

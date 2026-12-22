@@ -92,3 +92,48 @@ const monoStyle = TextStyle(
   height: 1.45,
   color: OpsColors.textPrimary,
 );
+
+Color moduleAccent(String mod) => switch (mod) {
+      'linux' => OpsColors.emerald,
+      'services' => OpsColors.cyan,
+      'networking' => OpsColors.amber,
+      'docker' => OpsColors.violet,
+      'cicd' => OpsColors.rose,
+      'sre' => const Color(0xFF2DD4BF),
+      _ => OpsColors.emerald,
+    };
+
+IconData moduleGlyph(String mod) => switch (mod) {
+      'linux' => Icons.terminal_rounded,
+      'services' => Icons.settings_suggest_rounded,
+      'networking' => Icons.lan_rounded,
+      'docker' => Icons.inventory_2_rounded,
+      'cicd' => Icons.rocket_launch_rounded,
+      'sre' => Icons.monitor_heart_rounded,
+      _ => Icons.code_rounded,
+    };
+
+BoxDecoration glassOpsCard({Color? accent, double radius = 18}) {
+  final borderCol = accent != null ? accent.withValues(alpha: 0.36) : OpsColors.border;
+  return BoxDecoration(
+    gradient: LinearGradient(
+      colors: [
+        accent != null ? accent.withValues(alpha: 0.08) : const Color(0xFF131D28),
+        OpsColors.surface,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: borderCol, width: 1.1),
+    boxShadow: accent != null
+        ? [
+            BoxShadow(
+              color: accent.withValues(alpha: 0.12),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ]
+        : const [],
+  );
+}
