@@ -1,0 +1,232 @@
+[
+  {
+    "id": "net-01",
+    "module": "networking",
+    "order": 1,
+    "xp": 200,
+    "slaSeconds": 180,
+    "title": {
+      "ru": "Ошибка 502 Bad Gateway",
+      "en": "502 Bad Gateway"
+    },
+    "subtitle": {
+      "ru": "curl · ss -tulpn · nginx",
+      "en": "curl · ss -tulpn · nginx"
+    },
+    "incident": {
+      "ru": "Сайт отдаёт 502 Bad Gateway. Nginx запущен, но не может достучаться до бэкенда.",
+      "en": "The site returns 502 Bad Gateway. Nginx is running, yet fails to reach the backend upstream."
+    },
+    "goal": {
+      "ru": "Узнай реальный порт бэкенда через ss -tulpn, исправь proxy_pass в /etc/nginx/site.conf и перезагрузи Nginx.",
+      "en": "Find the backend's real port with ss -tulpn, fix proxy_pass in /etc/nginx/site.conf, and reload Nginx."
+    },
+    "hints": [
+      {
+        "ru": "Проверь слушающие порты: ss -tulpn — увидишь, что app слушает 8081.",
+        "en": "Check listening sockets: ss -tulpn — notice app listens on 8081."
+      },
+      {
+        "ru": "Исправь порт в /etc/nginx/site.conf с 8080 на 8081 (кнопка «Файлы» или sed).",
+        "en": "Update /etc/nginx/site.conf from 8080 to 8081 (via Files button or sed)."
+      },
+      {
+        "ru": "Перезагрузи конфиг: nginx -s reload и проверь curl http://localhost",
+        "en": "Reload config: nginx -s reload and test curl http://localhost"
+      }
+    ],
+    "quickChips": [
+      "curl http://localhost",
+      "ss -tulpn",
+      "cat /etc/nginx/site.conf",
+      "edit /etc/nginx/site.conf",
+      "sed -i s/8080/8081/ /etc/nginx/site.conf",
+      "nginx -t",
+      "nginx -s reload"
+    ],
+    "solution": [
+      "ss -tulpn",
+      "sed -i s/8080/8081/ /etc/nginx/site.conf",
+      "nginx -s reload",
+      "curl http://localhost"
+    ],
+    "debrief": {
+      "ru": "Nginx слал запросы на старый порт 8080, пока приложение слушало 8081. Правка proxy_pass + graceful reload оживила весь маршрут.",
+      "en": "Nginx forwarded traffic to port 8080 while the app listened on 8081. Updating proxy_pass and reloading fixed the 502."
+    },
+    "realWorldTip": {
+      "ru": "Перед nginx -s reload всегда проверяй синтаксис командой nginx -t — иначе одна опечатка способна положить весь трафик.",
+      "en": "Always run nginx -t before nginx -s reload so a syntax typo never breaks live traffic."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "client", "label": "Browser", "kind": "client", "x": 0.12, "y": 0.50 },
+        { "id": "nginx", "label": "Nginx :80", "kind": "proxy", "x": 0.48, "y": 0.50, "serviceRef": "nginx", "ports": [80], "quickStatusCmd": "ss -tulpn", "quickLogCmd": "cat /etc/nginx/site.conf" },
+        { "id": "app", "label": "App :8081", "kind": "app", "x": 0.85, "y": 0.50, "serviceRef": "backend", "ports": [8081] }
+      ],
+      "edges": [
+        { "from": "client", "to": "nginx", "label": "HTTP :80" },
+        { "from": "nginx", "to": "app", "label": "proxy_pass" }
+      ]
+    },
+    "env": {
+      "hostname": "edge-proxy-01",
+      "cwd": "/etc/nginx",
+      "nginxFile": "/etc/nginx/site.conf",
+      "files": {
+        "/etc/nginx/site.conf": {
+          "content": "server {\n  listen 80;\n  location / {\n    proxy_pass http://127.0.0.1:8080;\n  }\n}\n",
+          "editable": true,
+          "sizeMb": 1
+        }
+      },
+      "services": [
+        { "name": "nginx", "active": true, "port": 80, "description": "Nginx Reverse Proxy" },
+        { "name": "backend", "active": true, "port": 8081, "description": "Go Backend Service" }
+      ],
+      "httpRules": [
+        {
+          "url": "http://localhost",
+          "okCode": 200,
+          "okBody": "{\"status\":\"ok\",\"upstream\":\"127.0.0.1:8081\"}",
+          "failCode": 502,
+          "failBody": "502 Bad Gateway — connect() failed (111: Connection refused) while connecting to upstream",
+          "requires": [
+            { "type": "file_contains", "path": "/etc/nginx/site.conf", "value": "8081" },
+            { "type": "service_reloaded", "name": "nginx" }
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "file_contains",
+        "path": "/etc/nginx/site.conf",
+        "value": "8081",
+        "label": { "ru": "proxy_pass указывает на порт 8081", "en": "proxy_pass points to port 8081" }
+      },
+      {
+        "type": "service_reloaded",
+        "name": "nginx",
+        "label": { "ru": "Nginx перезагружен (reload)", "en": "Nginx reloaded" }
+      },
+      {
+        "type": "http_ok",
+        "url": "http://localhost",
+        "label": { "ru": "http://localhost отдаёт 200 OK", "en": "http://localhost returns 200 OK" }
+      }
+    ]
+  },
+  {
+    "id": "net-02",
+    "module": "networking",
+    "order": 2,
+    "xp": 190,
+    "slaSeconds": 180,
+    "title": {
+      "ru": "Сломанный DNS: где база?",
+      "en": "Broken DNS: Where's the DB?"
+    },
+    "subtitle": {
+      "ru": "dig · ping · /etc/hosts",
+      "en": "dig · ping · /etc/hosts"
+    },
+    "incident": {
+      "ru": "API не может зарезолвить имя базы db.internal. Известно, что база живёт на IP 10.0.0.12.",
+      "en": "The API cannot resolve db.internal. The database team confirmed its IP is 10.0.0.12."
+    },
+    "goal": {
+      "ru": "Проверь DNS через dig и добавь запись 10.0.0.12 db.internal в /etc/hosts.",
+      "en": "Verify DNS with dig and add 10.0.0.12 db.internal to /etc/hosts."
+    },
+    "hints": [
+      {
+        "ru": "Проверь текущее разрешение: dig db.internal",
+        "en": "Query current resolution: dig db.internal"
+      },
+      {
+        "ru": "Допиши строку: echo \"10.0.0.12 db.internal\" >> /etc/hosts",
+        "en": "Append mapping: echo \"10.0.0.12 db.internal\" >> /etc/hosts"
+      },
+      {
+        "ru": "Убедись командой ping db.internal и curl http://localhost/health",
+        "en": "Verify via ping db.internal and curl http://localhost/health"
+      }
+    ],
+    "quickChips": [
+      "dig db.internal",
+      "cat /etc/hosts",
+      "edit /etc/hosts",
+      "echo \"10.0.0.12 db.internal\" >> /etc/hosts",
+      "ping db.internal",
+      "curl http://localhost/health"
+    ],
+    "solution": [
+      "dig db.internal",
+      "echo \"10.0.0.12 db.internal\" >> /etc/hosts",
+      "ping db.internal"
+    ],
+    "debrief": {
+      "ru": "Без DNS-записи сервис не знал, на какой IP слать SQL-запросы. Запись в /etc/hosts сразу восстановила маршрут.",
+      "en": "Without DNS resolution, the service had no IP to connect to. Adding the record to /etc/hosts restored connectivity."
+    },
+    "realWorldTip": {
+      "ru": "На проде для постоянных записей используют внутренний DNS (CoreDNS/Route53), а /etc/hosts применяют для быстрой диагностики.",
+      "en": "Use CoreDNS/Route53 for permanent service discovery in production; /etc/hosts is handy for quick tests."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "api", "label": "API", "kind": "app", "x": 0.14, "y": 0.50, "serviceRef": "api" },
+        { "id": "dns", "label": "DNS / hosts", "kind": "dns", "x": 0.50, "y": 0.25, "quickStatusCmd": "dig db.internal" },
+        { "id": "db", "label": "db.internal", "kind": "database", "x": 0.85, "y": 0.50, "ports": [5432] }
+      ],
+      "edges": [
+        { "from": "api", "to": "dns", "label": "Lookup" },
+        { "from": "dns", "to": "db", "label": "10.0.0.12" },
+        { "from": "api", "to": "db", "label": "SQL :5432" }
+      ]
+    },
+    "env": {
+      "hostname": "api-02",
+      "cwd": "/etc",
+      "dns": {
+        "api.internal": "10.0.0.5"
+      },
+      "files": {
+        "/etc/hosts": {
+          "content": "127.0.0.1 localhost\n10.0.0.5 api.internal\n",
+          "editable": true,
+          "sizeMb": 1
+        }
+      },
+      "services": [
+        { "name": "api", "active": true, "port": 80, "description": "Orders API" }
+      ],
+      "httpRules": [
+        {
+          "url": "http://localhost/health",
+          "okCode": 200,
+          "okBody": "{\"db\":\"connected\",\"ip\":\"10.0.0.12\"}",
+          "failCode": 503,
+          "failBody": "Error: getaddrinfo ENOTFOUND db.internal",
+          "requires": [
+            { "type": "dns_equals", "host": "db.internal", "ip": "10.0.0.12" }
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "dns_equals",
+        "host": "db.internal",
+        "ip": "10.0.0.12",
+        "label": { "ru": "db.internal резолвится в 10.0.0.12", "en": "db.internal resolves to 10.0.0.12" }
+      },
+      {
+        "type": "http_ok",
+        "url": "http://localhost/health",
+        "label": { "ru": "/health возвращает 200 OK", "en": "/health returns 200 OK" }
+      }
+    ]
+  }
+]

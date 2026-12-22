@@ -1,0 +1,243 @@
+[
+  {
+    "id": "cicd-01",
+    "module": "cicd",
+    "order": 1,
+    "xp": 300,
+    "slaSeconds": 180,
+    "title": {
+      "ru": "Аварийный откат релиза",
+      "en": "Emergency Rollback"
+    },
+    "subtitle": {
+      "ru": "git log · docker images · compose",
+      "en": "git log · docker images · compose"
+    },
+    "incident": {
+      "ru": "Свежий деплой v2.4.0 сломал оплату на /checkout (500 Error)! Пользователи не могут купить товар.",
+      "en": "Fresh release v2.4.0 broke /checkout with HTTP 500! Customers can't complete orders."
+    },
+    "goal": {
+      "ru": "Найди стабильную версию образа, откати тег в /opt/shop/docker-compose.yml и примени docker compose up -d.",
+      "en": "Find the last known good image tag, roll back /opt/shop/docker-compose.yml, and run docker compose up -d."
+    },
+    "hints": [
+      {
+        "ru": "Посмотри локальные образы (docker images) и историю (git log --oneline).",
+        "en": "Inspect images (docker images) and history (git log --oneline)."
+      },
+      {
+        "ru": "Стабильный релиз — opsquest/shop:v2.3.1. Замени тег v2.4.0 на v2.3.1 в /opt/shop/docker-compose.yml.",
+        "en": "Stable tag is opsquest/shop:v2.3.1. Replace v2.4.0 with v2.3.1 in /opt/shop/docker-compose.yml."
+      },
+      {
+        "ru": "Запусти: docker compose up -d и проверь curl http://localhost/checkout",
+        "en": "Deploy rollback: docker compose up -d and check curl http://localhost/checkout"
+      }
+    ],
+    "quickChips": [
+      "git log --oneline",
+      "docker images",
+      "docker logs shop",
+      "edit /opt/shop/docker-compose.yml",
+      "sed -i s/v2.4.0/v2.3.1/ /opt/shop/docker-compose.yml",
+      "docker compose up -d",
+      "curl http://localhost/checkout"
+    ],
+    "solution": [
+      "git log --oneline",
+      "sed -i s/v2.4.0/v2.3.1/ /opt/shop/docker-compose.yml",
+      "docker compose up -d"
+    ],
+    "debrief": {
+      "ru": "Во время сбоя в проде сначала делают быстрый откат на стабильный тег (v2.3.1), чтобы спасти пользователей, а баг спокойно чинят потом.",
+      "en": "During live outages, roll back to the last stable tag first to stop user impact — then debug calmly offline."
+    },
+    "realWorldTip": {
+      "ru": "Никогда не используй тег :latest в продакшене — иначе откат превратится в лотерею!",
+      "en": "Never deploy :latest in production — immutable version tags make rollbacks instant and deterministic."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "pipe", "label": "GitOps CI", "kind": "pipeline", "x": 0.14, "y": 0.50, "quickStatusCmd": "git log --oneline" },
+        { "id": "shop", "label": "shop", "kind": "container", "x": 0.50, "y": 0.50, "containerRef": "shop", "ports": [80], "quickLogCmd": "docker logs shop" },
+        { "id": "client", "label": "Checkout", "kind": "client", "x": 0.85, "y": 0.50 }
+      ],
+      "edges": [
+        { "from": "pipe", "to": "shop", "label": "image tag" },
+        { "from": "shop", "to": "client", "label": "/checkout" }
+      ]
+    },
+    "env": {
+      "hostname": "shop-prod-01",
+      "cwd": "/opt/shop",
+      "composeFile": "/opt/shop/docker-compose.yml",
+      "dockerImages": ["opsquest/shop:v2.4.0", "opsquest/shop:v2.3.1"],
+      "gitLog": [
+        "f81d9a2 (HEAD -> main) feat(checkout): new discount engine [v2.4.0]",
+        "c3b71e0 fix(cart): stable production release [v2.3.1]",
+        "9a1004f chore: bump base alpine image [v2.3.0]"
+      ],
+      "files": {
+        "/opt/shop/docker-compose.yml": {
+          "content": "services:\n  shop:\n    image: opsquest/shop:v2.4.0\n    ports:\n      - \"80:80\"\n",
+          "editable": true,
+          "sizeMb": 1
+        }
+      },
+      "containers": [
+        {
+          "id": "s240aa",
+          "name": "shop",
+          "image": "opsquest/shop:v2.4.0",
+          "status": "Up",
+          "ports": { "80": 80 },
+          "logs": [
+            "[INFO] Started opsquest/shop:v2.4.0",
+            "[ERROR] 500 on /checkout: NullPointer in DiscountService"
+          ]
+        }
+      ],
+      "httpRules": [
+        {
+          "url": "http://localhost/checkout",
+          "okCode": 200,
+          "okBody": "{\"status\":\"checkout_ready\",\"version\":\"v2.3.1\"}",
+          "failCode": 500,
+          "failBody": "500 Internal Server Error — DiscountService crashed",
+          "requires": [
+            { "type": "container_image", "name": "shop", "image": "opsquest/shop:v2.3.1" }
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "container_image",
+        "name": "shop",
+        "image": "opsquest/shop:v2.3.1",
+        "label": { "ru": "Откат на opsquest/shop:v2.3.1", "en": "Rolled back to opsquest/shop:v2.3.1" }
+      },
+      {
+        "type": "http_ok",
+        "url": "http://localhost/checkout",
+        "label": { "ru": "/checkout возвращает 200 OK", "en": "/checkout returns 200 OK" }
+      }
+    ]
+  },
+  {
+    "id": "cicd-02",
+    "module": "cicd",
+    "order": 2,
+    "xp": 350,
+    "slaSeconds": 210,
+    "title": {
+      "ru": "OOMKill в час пик",
+      "en": "OOMKill at Peak Traffic"
+    },
+    "subtitle": {
+      "ru": "dmesg · docker stats · prune",
+      "en": "dmesg · docker stats · prune"
+    },
+    "incident": {
+      "ru": "Во время пикового трафика worker падает с кодом 137! Заодно сервер предупреждает о нехватке места из-за старых образов.",
+      "en": "At peak traffic, worker crashes with Exit 137! Meanwhile, dangling images are wasting disk space."
+    },
+    "goal": {
+      "ru": "Увеличь лимит памяти worker до 512m в docker-compose.yml, примени docker compose up -d и очисти dangling-образы.",
+      "en": "Raise worker memory limit to 512m in docker-compose.yml, run docker compose up -d, and prune dangling images."
+    },
+    "hints": [
+      {
+        "ru": "Проверь журнал ядра: dmesg и ресурсы: docker stats",
+        "en": "Check kernel logs (dmesg) and container limits (docker stats)."
+      },
+      {
+        "ru": "В /opt/worker/docker-compose.yml замени memory: 128m на memory: 512m и выполни docker compose up -d.",
+        "en": "In /opt/worker/docker-compose.yml change memory: 128m to memory: 512m, then run docker compose up -d."
+      },
+      {
+        "ru": "Почисти старые неиспользуемые образы: docker image prune",
+        "en": "Clean up dangling images: docker image prune"
+      }
+    ],
+    "quickChips": [
+      "dmesg",
+      "docker stats",
+      "docker inspect worker",
+      "edit /opt/worker/docker-compose.yml",
+      "sed -i s/128m/512m/ /opt/worker/docker-compose.yml",
+      "docker compose up -d",
+      "docker image prune"
+    ],
+    "solution": [
+      "dmesg",
+      "sed -i s/128m/512m/ /opt/worker/docker-compose.yml",
+      "docker compose up -d",
+      "docker image prune"
+    ],
+    "debrief": {
+      "ru": "Код 137 означает SIGKILL от OOM Killer (ядро убило контейнер, превысивший лимит 128MB). Ты расширил лимит и очистил 1.6GB мусорных образов!",
+      "en": "Exit 137 means SIGKILL from Linux OOM Killer. You raised the memory cap to 512MB and reclaimed 1.6GB of dangling images!"
+    },
+    "realWorldTip": {
+      "ru": "Exit Code 137 = 128 + 9 (SIGKILL). В Kubernetes и Docker это почти всегда знак нехватки RAM-лимита.",
+      "en": "Exit Code 137 = 128 + 9 (SIGKILL). In Docker and Kubernetes, it almost always indicates an OOMKill."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "queue", "label": "Queue", "kind": "pipeline", "x": 0.14, "y": 0.50 },
+        { "id": "worker", "label": "worker", "kind": "container", "x": 0.50, "y": 0.50, "containerRef": "worker", "quickStatusCmd": "docker stats", "quickLogCmd": "docker logs worker" },
+        { "id": "metrics", "label": "Grafana", "kind": "server", "x": 0.85, "y": 0.50, "quickStatusCmd": "dmesg" }
+      ],
+      "edges": [
+        { "from": "queue", "to": "worker", "label": "Jobs" },
+        { "from": "worker", "to": "metrics", "label": "RAM/Disk" }
+      ]
+    },
+    "env": {
+      "hostname": "worker-prod-03",
+      "cwd": "/opt/worker",
+      "composeFile": "/opt/worker/docker-compose.yml",
+      "dockerImages": ["opsquest/worker:3.1"],
+      "danglingImages": ["<none>:<none> (old-1)", "<none>:<none> (old-2)"],
+      "dmesg": [
+        "[8412.11] Memory cgroup out of memory: Killed process 771 (worker)",
+        "[8412.12] oom-kill: total-vm:512MB, limit:128MB, exit-code=137"
+      ],
+      "files": {
+        "/opt/worker/docker-compose.yml": {
+          "content": "services:\n  worker:\n    image: opsquest/worker:3.1\n    deploy:\n      resources:\n        limits:\n          memory: 128m\n",
+          "editable": true,
+          "sizeMb": 1
+        }
+      },
+      "containers": [
+        {
+          "id": "w137ff",
+          "name": "worker",
+          "image": "opsquest/worker:3.1",
+          "status": "Exited (137)",
+          "memoryLimitMb": 128,
+          "memoryUsageMb": 128,
+          "logs": [
+            "[INFO] Processing batch job #9821...",
+            "[FATAL] Killed by signal 9 (OOMKilled: 128MiB limit exceeded)"
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "container_min_mem",
+        "name": "worker",
+        "mb": 512,
+        "label": { "ru": "worker запущен с лимитом >= 512MB", "en": "worker running with >= 512MB RAM" }
+      },
+      {
+        "type": "dangling_empty",
+        "label": { "ru": "Dangling-образы очищены", "en": "Dangling images pruned" }
+      }
+    ]
+  }
+]

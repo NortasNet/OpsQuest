@@ -1,0 +1,294 @@
+[
+  {
+    "id": "linux-01",
+    "module": "linux",
+    "order": 1,
+    "xp": 120,
+    "slaSeconds": 180,
+    "title": {
+      "ru": "Пропавший параметр в логах",
+      "en": "The Missing Config Flag"
+    },
+    "subtitle": {
+      "ru": "grep · cat · echo · systemctl",
+      "en": "grep · cat · echo · systemctl"
+    },
+    "incident": {
+      "ru": "Сервис app не запускается после обновления сервера. Причина запрятана в большом лог-файле /var/log/app.log.",
+      "en": "The app service fails to start after a server update. The root cause is buried inside /var/log/app.log."
+    },
+    "goal": {
+      "ru": "Найди ошибку в логах, добавь нужный параметр в /etc/app/config.env и перезапусти сервис app.",
+      "en": "Find the error in logs, add the missing key to /etc/app/config.env, and restart the app service."
+    },
+    "hints": [
+      {
+        "ru": "Поищи слово ERROR в логе: grep ERROR /var/log/app.log",
+        "en": "Search for ERROR in the log: grep ERROR /var/log/app.log"
+      },
+      {
+        "ru": "В логе не хватает APP_MODE=production. Запиши через редактор или: echo APP_MODE=production > /etc/app/config.env",
+        "en": "The log says APP_MODE=production is missing. Use the editor or: echo APP_MODE=production > /etc/app/config.env"
+      },
+      {
+        "ru": "После правки конфига запусти сервис: systemctl restart app",
+        "en": "After fixing the config, restart the unit: systemctl restart app"
+      }
+    ],
+    "quickChips": [
+      "ls /var/log",
+      "grep ERROR /var/log/app.log",
+      "cat /etc/app/config.env",
+      "edit /etc/app/config.env",
+      "echo APP_MODE=production > /etc/app/config.env",
+      "systemctl restart app",
+      "systemctl status app"
+    ],
+    "solution": [
+      "grep ERROR /var/log/app.log",
+      "echo APP_MODE=production > /etc/app/config.env",
+      "systemctl restart app"
+    ],
+    "debrief": {
+      "ru": "С помощью grep ты быстро нашёл нужную строку среди шума в логах, исправил конфигурационный файл и перезапустил systemd-сервис.",
+      "en": "Using grep, you isolated the fatal line from noisy logs, updated the config file, and restarted the systemd unit."
+    },
+    "realWorldTip": {
+      "ru": "В реальном проде всегда сначала читают логи (grep/journalctl), и только потом меняют конфиги и перезапускают сервис.",
+      "en": "In real production incidents, always read logs first (grep/journalctl) before changing configs or restarting services."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "client", "label": "Users", "kind": "client", "x": 0.14, "y": 0.50 },
+        { "id": "server", "label": "prod-01", "kind": "server", "x": 0.48, "y": 0.50, "quickLogCmd": "grep ERROR /var/log/app.log" },
+        { "id": "app", "label": "app.service", "kind": "app", "x": 0.84, "y": 0.50, "serviceRef": "app", "ports": [3000], "quickStatusCmd": "systemctl status app", "quickLogCmd": "journalctl -u app" }
+      ],
+      "edges": [
+        { "from": "client", "to": "server", "label": "HTTP" },
+        { "from": "server", "to": "app", "label": ":3000" }
+      ]
+    },
+    "env": {
+      "hostname": "prod-01",
+      "cwd": "/home/ops",
+      "files": {
+        "/var/log/app.log": {
+          "content": "[12:00:01] INFO Booting runtime...\n[12:00:02] INFO Loading modules (14/14)\n[12:00:03] WARN Deprecated TLS 1.1 ignored\n[12:00:04] INFO Reading /etc/app/config.env\n[12:00:04] ERROR Missing required flag: APP_MODE=production\n[12:00:04] FATAL Shutting down app.service (exit 1)\n",
+          "sizeMb": 4
+        },
+        "/etc/app/config.env": {
+          "content": "# App configuration\nPORT=3000\nLOG_LEVEL=info\n",
+          "editable": true,
+          "sizeMb": 1
+        }
+      },
+      "services": [
+        {
+          "name": "app",
+          "active": false,
+          "port": 3000,
+          "description": "OpsQuest Demo Web App",
+          "requiresFilePath": "/etc/app/config.env",
+          "requiresFileContains": "APP_MODE=production",
+          "logs": [
+            "[12:00:04] ERROR Missing required flag: APP_MODE=production in /etc/app/config.env"
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "file_contains",
+        "path": "/etc/app/config.env",
+        "value": "APP_MODE=production",
+        "label": { "ru": "APP_MODE=production в config.env", "en": "APP_MODE=production in config.env" }
+      },
+      {
+        "type": "service_active",
+        "name": "app",
+        "label": { "ru": "app.service запущен", "en": "app.service is active" }
+      }
+    ]
+  },
+  {
+    "id": "linux-02",
+    "module": "linux",
+    "order": 2,
+    "xp": 130,
+    "slaSeconds": 150,
+    "title": {
+      "ru": "Диск забит на 96%!",
+      "en": "Disk Full (96% Alert)"
+    },
+    "subtitle": {
+      "ru": "df -h · du -sh · rm",
+      "en": "df -h · du -sh · rm"
+    },
+    "incident": {
+      "ru": "Пользователи получают ошибку «No space left on device». База и загрузки встали.",
+      "en": "Users hit 'No space left on device'. Uploads and database writes are failing."
+    },
+    "goal": {
+      "ru": "Выясни, какой файл занял почти весь диск, и освободи место (занятость ниже 80%).",
+      "en": "Find the giant file filling up the disk and free space so usage drops below 80%."
+    },
+    "hints": [
+      {
+        "ru": "Проверь общую заполненность диска: df -h",
+        "en": "Check overall disk usage first: df -h"
+      },
+      {
+        "ru": "Посмотри размеры логов: du -sh /var/log",
+        "en": "Inspect log file sizes: du -sh /var/log"
+      },
+      {
+        "ru": "Удали огромный старый дамп: rm /var/log/debug-old.log (или очисти через truncate)",
+        "en": "Remove the stale debug log: rm /var/log/debug-old.log (or truncate it)"
+      }
+    ],
+    "quickChips": [
+      "df -h",
+      "du -sh /var/log",
+      "ls -la /var/log",
+      "rm /var/log/debug-old.log",
+      "truncate -s 0 /var/log/debug-old.log"
+    ],
+    "solution": [
+      "df -h",
+      "du -sh /var/log",
+      "rm /var/log/debug-old.log"
+    ],
+    "debrief": {
+      "ru": "Старый debug-лог разросся до 6.8 GB и заблокировал работу системы. После очистки место на /dev/sda1 вернулось в норму.",
+      "en": "A forgotten debug log grew to 6.8 GB and starved the root filesystem. Removing it restored healthy disk headroom."
+    },
+    "realWorldTip": {
+      "ru": "Чтобы логи больше не убивали диск, настраивают logrotate (ротацию и сжатие) и алерт в Prometheus на 80% заполнения.",
+      "en": "Prevent repeat outages with logrotate policies and disk-usage alerts firing at 80%."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "client", "label": "Uploads", "kind": "client", "x": 0.16, "y": 0.50 },
+        { "id": "server", "label": "/dev/sda1", "kind": "server", "x": 0.52, "y": 0.50, "cpu": 28, "mem": 44, "disk": 96, "quickStatusCmd": "df -h" },
+        { "id": "db", "label": "Storage", "kind": "database", "x": 0.84, "y": 0.50, "disk": 96 }
+      ],
+      "edges": [
+        { "from": "client", "to": "server", "label": "WRITE" },
+        { "from": "server", "to": "db", "label": "IO" }
+      ]
+    },
+    "env": {
+      "hostname": "storage-01",
+      "cwd": "/home/ops",
+      "diskTotalMb": 10000,
+      "diskBaseUsedMb": 2700,
+      "files": {
+        "/var/log/syslog": { "content": "ok\n", "sizeMb": 120 },
+        "/var/log/nginx.log": { "content": "200 GET /\n", "sizeMb": 90 },
+        "/var/log/debug-old.log": { "content": "[DEBUG] verbose trace dump...\n", "sizeMb": 6700 }
+      }
+    },
+    "winChecks": [
+      {
+        "type": "disk_below",
+        "percent": 80,
+        "label": { "ru": "Использование диска <= 80%", "en": "Disk usage <= 80%" }
+      }
+    ]
+  },
+  {
+    "id": "linux-03",
+    "module": "linux",
+    "order": 3,
+    "xp": 140,
+    "slaSeconds": 150,
+    "title": {
+      "ru": "Нет прав на деплой",
+      "en": "Permission Denied Deploy"
+    },
+    "subtitle": {
+      "ru": "ls -la · chmod +x · ./script",
+      "en": "ls -la · chmod +x · ./script"
+    },
+    "incident": {
+      "ru": "Новый релиз готов, но скрипт /opt/app/deploy.sh падает с ошибкой Permission denied.",
+      "en": "The new release is ready, but /opt/app/deploy.sh fails with Permission denied."
+    },
+    "goal": {
+      "ru": "Проверь права на скрипт, выдай право на исполнение (+x) и успешно запусти /opt/app/deploy.sh.",
+      "en": "Inspect script permissions, add execute (+x), and run /opt/app/deploy.sh successfully."
+    },
+    "hints": [
+      {
+        "ru": "Проверь права файла: ls -la /opt/app",
+        "en": "Inspect file permissions: ls -la /opt/app"
+      },
+      {
+        "ru": "Добавь флаг исполнения: chmod +x /opt/app/deploy.sh",
+        "en": "Grant execute bit: chmod +x /opt/app/deploy.sh"
+      },
+      {
+        "ru": "Запусти скрипт напрямую: /opt/app/deploy.sh",
+        "en": "Execute the script: /opt/app/deploy.sh"
+      }
+    ],
+    "quickChips": [
+      "ls -la /opt/app",
+      "cat /opt/app/deploy.sh",
+      "chmod +x /opt/app/deploy.sh",
+      "/opt/app/deploy.sh"
+    ],
+    "solution": [
+      "ls -la /opt/app",
+      "chmod +x /opt/app/deploy.sh",
+      "/opt/app/deploy.sh"
+    ],
+    "debrief": {
+      "ru": "В Linux расширение .sh ничего не значит — ядро смотрит на бит исполнения (x). Команда chmod +x включила запуск.",
+      "en": "On Linux, the .sh extension is cosmetic — the kernel checks the execute bit (x), which chmod +x enabled."
+    },
+    "realWorldTip": {
+      "ru": "Частая проблема после копирования скриптов с Windows или скачивания из Git: права сбрасываются на 644 вместо 755.",
+      "en": "Scripts copied from Windows or archives often lose their execute bit (644 instead of 755)."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "pipe", "label": "CI Runner", "kind": "pipeline", "x": 0.16, "y": 0.50 },
+        { "id": "server", "label": "deploy.sh", "kind": "server", "x": 0.52, "y": 0.50, "quickStatusCmd": "ls -la /opt/app" },
+        { "id": "app", "label": "Live App", "kind": "app", "x": 0.84, "y": 0.50 }
+      ],
+      "edges": [
+        { "from": "pipe", "to": "server", "label": "SSH" },
+        { "from": "server", "to": "app", "label": "Deploy" }
+      ]
+    },
+    "env": {
+      "hostname": "deploy-01",
+      "cwd": "/opt/app",
+      "files": {
+        "/opt/app/deploy.sh": {
+          "content": "#!/usr/bin/env bash\necho 'Deploying release v1.4.2...'\necho 'Health check OK'\n",
+          "permissions": "rw-r--r--",
+          "owner": "ops",
+          "sizeMb": 1
+        },
+        "/opt/app/README.txt": {
+          "content": "Run deploy.sh after verifying release checksum.\n",
+          "sizeMb": 1
+        }
+      }
+    },
+    "winChecks": [
+      {
+        "type": "file_executable",
+        "path": "/opt/app/deploy.sh",
+        "label": { "ru": "deploy.sh имеет право +x", "en": "deploy.sh is executable (+x)" }
+      },
+      {
+        "type": "script_executed",
+        "path": "/opt/app/deploy.sh",
+        "label": { "ru": "Скрипт deploy.sh выполнен", "en": "deploy.sh executed successfully" }
+      }
+    ]
+  }
+]

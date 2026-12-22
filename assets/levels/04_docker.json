@@ -1,0 +1,339 @@
+[
+  {
+    "id": "docker-01",
+    "module": "docker",
+    "order": 1,
+    "xp": 210,
+    "slaSeconds": 180,
+    "title": {
+      "ru": "Запуск первого контейнера",
+      "en": "Your First Container"
+    },
+    "subtitle": {
+      "ru": "docker images · docker run -p",
+      "en": "docker images · docker run -p"
+    },
+    "incident": {
+      "ru": "Образ фронтенда opsquest/web:1.0 уже собран на сервере, но сам контейнер ещё не запущен.",
+      "en": "The frontend image opsquest/web:1.0 is already on the host, but no container is running."
+    },
+    "goal": {
+      "ru": "Запусти контейнер с именем web в фоне (-d) и пробрось порт 8080:80 из образа opsquest/web:1.0.",
+      "en": "Start a detached container named web mapping port 8080:80 from opsquest/web:1.0."
+    },
+    "hints": [
+      {
+        "ru": "Проверь доступные образы: docker images",
+        "en": "List local images: docker images"
+      },
+      {
+        "ru": "Команда запуска: docker run -d --name web -p 8080:80 opsquest/web:1.0",
+        "en": "Run command: docker run -d --name web -p 8080:80 opsquest/web:1.0"
+      }
+    ],
+    "quickChips": [
+      "docker images",
+      "docker ps -a",
+      "docker run -d --name web -p 8080:80 opsquest/web:1.0",
+      "curl http://localhost:8080"
+    ],
+    "solution": [
+      "docker images",
+      "docker run -d --name web -p 8080:80 opsquest/web:1.0"
+    ],
+    "debrief": {
+      "ru": "Флаг -d запускает контейнер в фоне, --name даёт удобное имя, а -p 8080:80 связывает порт хоста с портом внутри контейнера.",
+      "en": "Flag -d runs detached, --name sets a readable name, and -p 8080:80 maps the host port into the container."
+    },
+    "realWorldTip": {
+      "ru": "Частая ошибка новичков — забыть флаг -p: контейнер работает (Up), но снаружи к нему нельзя подключиться.",
+      "en": "Forgetting -p is the classic beginner trap: the container shows Up, yet stays unreachable from the host."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "client", "label": "Users", "kind": "client", "x": 0.14, "y": 0.50 },
+        { "id": "host", "label": "Host :8080", "kind": "server", "x": 0.48, "y": 0.50 },
+        { "id": "web", "label": "web (Docker)", "kind": "container", "x": 0.84, "y": 0.50, "containerRef": "web", "ports": [80], "quickStatusCmd": "docker ps -a" }
+      ],
+      "edges": [
+        { "from": "client", "to": "host", "label": ":8080" },
+        { "from": "host", "to": "web", "label": "8080→80" }
+      ]
+    },
+    "env": {
+      "hostname": "docker-host-01",
+      "cwd": "/home/ops",
+      "dockerImages": ["opsquest/web:1.0"],
+      "httpRules": [
+        {
+          "url": "http://localhost:8080",
+          "okCode": 200,
+          "okBody": "<h1>OpsQuest Web Ready!</h1>",
+          "failCode": 0,
+          "failBody": "curl: (7) Failed to connect to localhost port 8080",
+          "requires": [
+            { "type": "container_port", "name": "web", "hostPort": 8080, "containerPort": 80 }
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "container_up",
+        "name": "web",
+        "label": { "ru": "Контейнер web запущен (Up)", "en": "Container web is Up" }
+      },
+      {
+        "type": "container_port",
+        "name": "web",
+        "hostPort": 8080,
+        "containerPort": 80,
+        "label": { "ru": "Проброс портов 8080→80", "en": "Port mapping 8080→80" }
+      }
+    ]
+  },
+  {
+    "id": "docker-02",
+    "module": "docker",
+    "order": 2,
+    "xp": 240,
+    "slaSeconds": 210,
+    "title": {
+      "ru": "CrashLoop: нет переменной ENV",
+      "en": "CrashLoop: Missing ENV"
+    },
+    "subtitle": {
+      "ru": "docker logs · rm · run -e",
+      "en": "docker logs · rm · run -e"
+    },
+    "incident": {
+      "ru": "Платёжный контейнер payments мгновенно завершается с кодом Exited (1).",
+      "en": "The payments container exits immediately with status Exited (1)."
+    },
+    "goal": {
+      "ru": "Прочитай логи payments, удали сломанный контейнер и запусти его заново с -e DB_PASSWORD=secret и портом 9000:9000.",
+      "en": "Inspect payments logs, remove the failed container, and relaunch with -e DB_PASSWORD=secret and -p 9000:9000."
+    },
+    "hints": [
+      {
+        "ru": "Проверь логи: docker logs payments",
+        "en": "Read the logs: docker logs payments"
+      },
+      {
+        "ru": "Удали старый контейнер, иначе имя будет занято: docker rm payments",
+        "en": "Remove the exited container first: docker rm payments"
+      },
+      {
+        "ru": "Запусти новый: docker run -d --name payments -p 9000:9000 -e DB_PASSWORD=secret opsquest/payments:1.2",
+        "en": "Launch fresh: docker run -d --name payments -p 9000:9000 -e DB_PASSWORD=secret opsquest/payments:1.2"
+      }
+    ],
+    "quickChips": [
+      "docker ps -a",
+      "docker logs payments",
+      "docker rm payments",
+      "docker run -d --name payments -p 9000:9000 -e DB_PASSWORD=secret opsquest/payments:1.2"
+    ],
+    "solution": [
+      "docker logs payments",
+      "docker rm payments",
+      "docker run -d --name payments -p 9000:9000 -e DB_PASSWORD=secret opsquest/payments:1.2"
+    ],
+    "debrief": {
+      "ru": "Контейнеру не хватало переменной окружения DB_PASSWORD. Ты диагностировал причину по docker logs и пересоздал контейнер с нужным флагом -e.",
+      "en": "The container lacked DB_PASSWORD. You read docker logs, removed the dead instance, and recreated it with -e."
+    },
+    "realWorldTip": {
+      "ru": "В реальном проде пароли не передают открытым текстом в истории bash — используют Docker secrets, .env-файлы с chmod 600 или Vault.",
+      "en": "Never keep real passwords in shell history — use Docker secrets, restricted .env files, or Vault."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "gw", "label": "Gateway", "kind": "proxy", "x": 0.14, "y": 0.50 },
+        { "id": "pay", "label": "payments", "kind": "container", "x": 0.50, "y": 0.50, "containerRef": "payments", "ports": [9000], "quickLogCmd": "docker logs payments", "quickStatusCmd": "docker ps -a" },
+        { "id": "db", "label": "Postgres", "kind": "database", "x": 0.85, "y": 0.50, "ports": [5432] }
+      ],
+      "edges": [
+        { "from": "gw", "to": "pay", "label": ":9000" },
+        { "from": "pay", "to": "db", "label": "AUTH" }
+      ]
+    },
+    "env": {
+      "hostname": "docker-pay-01",
+      "cwd": "/home/ops",
+      "dockerImages": ["opsquest/payments:1.2"],
+      "containers": [
+        {
+          "id": "b4c9e1",
+          "name": "payments",
+          "image": "opsquest/payments:1.2",
+          "status": "Exited (1)",
+          "ports": { "9000": 9000 },
+          "env": {},
+          "logs": [
+            "[INFO] Starting payments microservice v1.2...",
+            "[ERROR] Missing required environment variable: DB_PASSWORD",
+            "[FATAL] Exiting with code 1"
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "container_up",
+        "name": "payments",
+        "label": { "ru": "payments запущен (Up)", "en": "payments is Up" }
+      },
+      {
+        "type": "container_env",
+        "name": "payments",
+        "key": "DB_PASSWORD",
+        "label": { "ru": "Переменная DB_PASSWORD задана", "en": "DB_PASSWORD env var is set" }
+      },
+      {
+        "type": "container_port",
+        "name": "payments",
+        "hostPort": 9000,
+        "containerPort": 9000,
+        "label": { "ru": "Порт 9000→9000 проброшен", "en": "Port 9000→9000 mapped" }
+      }
+    ]
+  },
+  {
+    "id": "docker-03",
+    "module": "docker",
+    "order": 3,
+    "xp": 280,
+    "slaSeconds": 240,
+    "title": {
+      "ru": "Docker Compose: связь и Volume",
+      "en": "Compose: DNS & Volume"
+    },
+    "subtitle": {
+      "ru": "docker-compose.yml · up -d",
+      "en": "docker-compose.yml · up -d"
+    },
+    "incident": {
+      "ru": "Контейнер app пытается подключиться к базе через localhost:5432 и падает! Плюс у базы закомментирован volume — данные пропадут при рестарте.",
+      "en": "Container app tries connecting to localhost:5432 and crashes! Plus the DB volume is commented out — restarts wipe data."
+    },
+    "goal": {
+      "ru": "В docker-compose.yml замени DB_HOST=localhost на DB_HOST=db, раскомментируй pgdata volume и примени стек: docker compose up -d.",
+      "en": "In docker-compose.yml change DB_HOST=localhost to DB_HOST=db, uncomment the pgdata volume, and run docker compose up -d."
+    },
+    "hints": [
+      {
+        "ru": "Открой /opt/app/docker-compose.yml через кнопку «Файлы» или edit /opt/app/docker-compose.yml.",
+        "en": "Open /opt/app/docker-compose.yml via Files button or edit /opt/app/docker-compose.yml."
+      },
+      {
+        "ru": "Поменяй DB_HOST=localhost на DB_HOST=db (внутри Docker-сети контейнеры находят друг друга по имени сервиса!).",
+        "en": "Change DB_HOST=localhost to DB_HOST=db (Docker DNS resolves service names!)."
+      },
+      {
+        "ru": "Убери # перед '- pgdata:/var/lib/postgresql/data' и выполни: docker compose up -d",
+        "en": "Remove # before '- pgdata:/var/lib/postgresql/data', then run: docker compose up -d"
+      }
+    ],
+    "quickChips": [
+      "docker compose ps",
+      "docker logs app",
+      "edit /opt/app/docker-compose.yml",
+      "sed -i s/localhost/db/ /opt/app/docker-compose.yml",
+      "docker compose up -d",
+      "curl http://localhost/api"
+    ],
+    "solution": [
+      "sed -i s/localhost/db/ /opt/app/docker-compose.yml",
+      "sed -i \"s/# - pgdata/- pgdata/\" /opt/app/docker-compose.yml",
+      "docker compose up -d"
+    ],
+    "debrief": {
+      "ru": "Внутри Docker у каждого контейнера свой localhost. Связь между сервисами идёт по имени сервиса (db), а named volume спасает данные БД от потери.",
+      "en": "Each container has its own localhost. Services talk over Docker DNS by service name (db), and named volumes persist data."
+    },
+    "realWorldTip": {
+      "ru": "Если в docker-compose.yml нет volume для Postgres/MySQL, любое пересоздание контейнера уничтожит базу данных.",
+      "en": "Running databases in Docker without a named volume means any container recreation wipes your data."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "client", "label": "Users", "kind": "client", "x": 0.12, "y": 0.50 },
+        { "id": "app", "label": "app", "kind": "container", "x": 0.48, "y": 0.50, "containerRef": "app", "ports": [80], "quickLogCmd": "docker logs app" },
+        { "id": "db", "label": "db (pg)", "kind": "database", "x": 0.85, "y": 0.50, "containerRef": "db", "ports": [5432] }
+      ],
+      "edges": [
+        { "from": "client", "to": "app", "label": "HTTP" },
+        { "from": "app", "to": "db", "label": "db:5432" }
+      ]
+    },
+    "env": {
+      "hostname": "compose-01",
+      "cwd": "/opt/app",
+      "composeFile": "/opt/app/docker-compose.yml",
+      "files": {
+        "/opt/app/docker-compose.yml": {
+          "content": "services:\n  app:\n    image: opsquest/app:1.0\n    environment:\n      - DB_HOST=localhost\n    ports:\n      - \"80:80\"\n  db:\n    image: postgres:16\n    volumes:\n      # - pgdata:/var/lib/postgresql/data\nvolumes:\n  pgdata:\n",
+          "editable": true,
+          "sizeMb": 1
+        }
+      },
+      "containers": [
+        {
+          "id": "a11b22",
+          "name": "app",
+          "image": "opsquest/app:1.0",
+          "status": "Exited (1)",
+          "ports": { "80": 80 },
+          "env": { "DB_HOST": "localhost" },
+          "logs": [
+            "[ERROR] ECONNREFUSED 127.0.0.1:5432",
+            "[HINT] Inside Docker network, use service name instead of localhost!"
+          ]
+        },
+        {
+          "id": "d44e55",
+          "name": "db",
+          "image": "postgres:16",
+          "status": "Up",
+          "ports": { "5432": 5432 },
+          "volumes": [],
+          "logs": ["[INFO] database system is ready to accept connections"]
+        }
+      ],
+      "httpRules": [
+        {
+          "url": "http://localhost/api",
+          "okCode": 200,
+          "okBody": "{\"ok\":true,\"db\":\"db:5432\",\"volume\":\"pgdata\"}",
+          "failCode": 500,
+          "failBody": "DB Connection Error: ECONNREFUSED localhost:5432",
+          "requires": [
+            { "type": "container_env", "name": "app", "key": "DB_HOST", "value": "db" },
+            { "type": "container_volume", "name": "db", "match": "pgdata" }
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "container_up",
+        "name": "app",
+        "label": { "ru": "app запущен (Up)", "en": "app is Up" }
+      },
+      {
+        "type": "container_env",
+        "name": "app",
+        "key": "DB_HOST",
+        "value": "db",
+        "label": { "ru": "DB_HOST=db", "en": "DB_HOST=db" }
+      },
+      {
+        "type": "container_volume",
+        "name": "db",
+        "match": "pgdata",
+        "label": { "ru": "Volume pgdata подключён к db", "en": "pgdata volume attached to db" }
+      }
+    ]
+  }
+]

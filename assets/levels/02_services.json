@@ -1,0 +1,189 @@
+[
+  {
+    "id": "svc-01",
+    "module": "services",
+    "order": 1,
+    "xp": 160,
+    "slaSeconds": 180,
+    "title": {
+      "ru": "Упал systemd-сервис",
+      "en": "Crashed systemd Unit"
+    },
+    "subtitle": {
+      "ru": "systemctl · journalctl · edit",
+      "en": "systemctl · journalctl · edit"
+    },
+    "incident": {
+      "ru": "Бэкенд api.service перешёл в состояние failed. Мобильное приложение не может авторизовать пользователей.",
+      "en": "api.service is in failed state. Mobile clients cannot authenticate users."
+    },
+    "goal": {
+      "ru": "Проверь статус и журнал api.service, исправь переменную окружения в /etc/api/api.conf и перезапусти сервис.",
+      "en": "Check status and journal for api.service, fix /etc/api/api.conf, and restart the unit."
+    },
+    "hints": [
+      {
+        "ru": "Запусти journalctl -u api, чтобы увидеть причину падения.",
+        "en": "Run journalctl -u api to see why it crashed."
+      },
+      {
+        "ru": "Открой /etc/api/api.conf (кнопка «Файлы» или edit) и поменяй APP_ENV=dev_broken на APP_ENV=prod.",
+        "en": "Open /etc/api/api.conf and change APP_ENV=dev_broken to APP_ENV=prod."
+      },
+      {
+        "ru": "Примени исправление: systemctl restart api",
+        "en": "Restart the service: systemctl restart api"
+      }
+    ],
+    "quickChips": [
+      "systemctl status api",
+      "journalctl -u api",
+      "edit /etc/api/api.conf",
+      "sed -i s/dev_broken/prod/ /etc/api/api.conf",
+      "systemctl restart api"
+    ],
+    "solution": [
+      "journalctl -u api",
+      "sed -i s/dev_broken/prod/ /etc/api/api.conf",
+      "systemctl restart api"
+    ],
+    "debrief": {
+      "ru": "Опечатка в конфиге окружения роняла старт сервиса. Связка systemctl status → journalctl -u → правка → restart решает 70% типовых аварий.",
+      "en": "A broken environment value prevented startup. The loop status → journalctl → fix → restart solves most service outages."
+    },
+    "realWorldTip": {
+      "ru": "После правки самих .service файлов всегда делай systemctl daemon-reload перед restart.",
+      "en": "When modifying .service unit files themselves, always run systemctl daemon-reload before restarting."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "client", "label": "Mobile App", "kind": "client", "x": 0.14, "y": 0.50 },
+        { "id": "api", "label": "api.service", "kind": "app", "x": 0.50, "y": 0.50, "serviceRef": "api", "ports": [4000], "quickStatusCmd": "systemctl status api", "quickLogCmd": "journalctl -u api" },
+        { "id": "db", "label": "Auth DB", "kind": "database", "x": 0.84, "y": 0.50, "ports": [5432] }
+      ],
+      "edges": [
+        { "from": "client", "to": "api", "label": "REST" },
+        { "from": "api", "to": "db", "label": "SQL" }
+      ]
+    },
+    "env": {
+      "hostname": "api-node-01",
+      "cwd": "/etc/api",
+      "files": {
+        "/etc/api/api.conf": {
+          "content": "APP_ENV=dev_broken\nPORT=4000\nTIMEOUT_SEC=10\n",
+          "editable": true,
+          "sizeMb": 1
+        }
+      },
+      "services": [
+        {
+          "name": "api",
+          "active": false,
+          "port": 4000,
+          "description": "Core Auth API Service",
+          "requiresFilePath": "/etc/api/api.conf",
+          "requiresFileContains": "APP_ENV=prod",
+          "logs": [
+            "[WARN] Loaded /etc/api/api.conf",
+            "[ERROR] Invalid APP_ENV value 'dev_broken'. Expected: APP_ENV=prod",
+            "[FAIL] api.service: Main process exited, code=exited, status=1/FAILURE"
+          ]
+        }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "service_active",
+        "name": "api",
+        "label": { "ru": "api.service active (running)", "en": "api.service active (running)" }
+      }
+    ]
+  },
+  {
+    "id": "svc-02",
+    "module": "services",
+    "order": 2,
+    "xp": 170,
+    "slaSeconds": 150,
+    "title": {
+      "ru": "Пожиратель CPU (99%)",
+      "en": "Runaway CPU Process"
+    },
+    "subtitle": {
+      "ru": "ps aux · top · kill -9",
+      "en": "ps aux · top · kill -9"
+    },
+    "incident": {
+      "ru": "Сервер жутко тормозит: нагрузка CPU подскочила почти до 100%. Нужно найти виновника и остановить его.",
+      "en": "Server response time spiked dramatically with CPU pegged near 100%. Find the culprit and kill it."
+    },
+    "goal": {
+      "ru": "Найди процесс с аномальной загрузкой CPU через ps aux и заверши его (не трогай системные сервисы!).",
+      "en": "Identify the runaway process with ps aux and terminate it (leave critical services untouched!)."
+    },
+    "hints": [
+      {
+        "ru": "Выведи список процессов: ps aux",
+        "en": "List running processes: ps aux"
+      },
+      {
+        "ru": "Найди PID процесса leak-worker --turbo (94.5% CPU).",
+        "en": "Spot the PID for leak-worker --turbo (94.5% CPU)."
+      },
+      {
+        "ru": "Заверши его командой: kill -9 4128",
+        "en": "Terminate it with: kill -9 4128"
+      }
+    ],
+    "quickChips": [
+      "uptime",
+      "ps aux",
+      "top",
+      "kill -9 4128"
+    ],
+    "solution": [
+      "ps aux",
+      "kill -9 4128"
+    ],
+    "debrief": {
+      "ru": "Зависший фоновый воркер leak-worker выжирал 94.5% ядра CPU. После kill -9 ресурсы мгновенно освободились.",
+      "en": "A stuck background worker (leak-worker) burned 94.5% CPU. Killing its PID immediately restored server headroom."
+    },
+    "realWorldTip": {
+      "ru": "На бою сначала пробуют мягкий kill <pid> (SIGTERM), а жёсткий kill -9 (SIGKILL) оставляют на крайний случай, чтобы не оборвать запись в БД.",
+      "en": "In production, try graceful kill <pid> (SIGTERM) first; reserve kill -9 (SIGKILL) for hung processes."
+    },
+    "topology": {
+      "nodes": [
+        { "id": "client", "label": "Traffic", "kind": "client", "x": 0.16, "y": 0.50 },
+        { "id": "worker", "label": "CPU Load", "kind": "server", "x": 0.52, "y": 0.50, "processRef": "leak-worker", "cpu": 96, "quickStatusCmd": "ps aux" },
+        { "id": "api", "label": "nginx", "kind": "proxy", "x": 0.84, "y": 0.50, "serviceRef": "nginx", "ports": [80] }
+      ],
+      "edges": [
+        { "from": "client", "to": "worker", "label": "LOAD" },
+        { "from": "worker", "to": "api", "label": "SLOW" }
+      ]
+    },
+    "env": {
+      "hostname": "compute-02",
+      "cwd": "/home/ops",
+      "services": [
+        { "name": "nginx", "active": true, "port": 80, "description": "Web Server" }
+      ],
+      "processes": [
+        { "pid": 1, "user": "root", "command": "/sbin/init", "cpu": 0.2, "mem": 0.4, "killable": false },
+        { "pid": 842, "user": "www-data", "command": "nginx: worker process", "cpu": 2.4, "mem": 1.8, "killable": false },
+        { "pid": 1204, "user": "postgres", "command": "postgres: main", "cpu": 3.1, "mem": 12.5, "killable": false },
+        { "pid": 4128, "user": "ops", "command": "leak-worker --turbo", "cpu": 94.5, "mem": 21.0, "killable": true }
+      ]
+    },
+    "winChecks": [
+      {
+        "type": "process_absent",
+        "match": "leak-worker",
+        "label": { "ru": "Процесс leak-worker остановлен", "en": "leak-worker process terminated" }
+      }
+    ]
+  }
+]
