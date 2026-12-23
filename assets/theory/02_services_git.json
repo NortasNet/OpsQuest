@@ -1,0 +1,216 @@
+[
+  {
+    "id": "th-processes",
+    "stage": 2,
+    "track": "services",
+    "code": "SVC-01",
+    "readMinutes": 3,
+    "xp": 45,
+    "tags": ["ps", "top", "htop", "kill", "sigterm", "sigkill", "cpu", "ram", "zombie", "load average"],
+    "title": {
+      "ru": "Процессы, Load Average и сигналы kill",
+      "en": "Processes, Load Average & Signals"
+    },
+    "summary": {
+      "ru": "Как читать ps aux, что на самом деле означает load average и почему SIGTERM (15) лучше, чем SIGKILL (9).",
+      "en": "Reading ps aux, understanding load average, and why SIGTERM (15) beats SIGKILL (9)."
+    },
+    "analogy": {
+      "ru": "Load Average — это длина очереди на кассе: на 4-ядерном сервере load 4.0 означает 100% загрузку без очереди, а load 12.0 — очередь в три раза длиннее возможностей.",
+      "en": "Load Average is checkout queue length: on a 4-core box, load 4.0 means full utilization; 12.0 means heavy queuing."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Диагностика зависших процессов", "en": "Diagnosing Stuck Processes" },
+        "body": {
+          "ru": "Смотри топ процессов по CPU/RAM через ps aux или htop. Сначала отправляй мягкий kill <PID> (SIGTERM 15), чтобы сервис закрыл соединения и транзакции. kill -9 (SIGKILL) — только если процесс намертво завис.",
+          "en": "Inspect top consumers with ps aux or htop. Send graceful kill <PID> (SIGTERM 15) first; reserve kill -9 (SIGKILL) for completely frozen processes."
+        },
+        "commands": [
+          { "cmd": "ps aux --sort=-%cpu | head -n 10", "note": { "ru": "Топ-10 пожирателей CPU", "en": "Top 10 CPU consumers" } },
+          { "cmd": "free -h", "note": { "ru": "Свободная память, буферы и swap", "en": "RAM, cache & swap overview" } },
+          { "cmd": "kill -15 4128", "note": { "ru": "Вежливая остановка процесса", "en": "Graceful shutdown (SIGTERM)" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Бить базу данных командой kill -9 при каждом сбое.", "en": "Force-killing databases with kill -9 routinely." },
+        "good": { "ru": "Используй systemctl stop postgres или SIGTERM, чтобы не повредить данные.", "en": "Stop stateful services cleanly via systemctl or SIGTERM." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой сигнал позволяет программе корректно завершить работу и сбросить буферы?", "en": "Which signal allows graceful shutdown?" },
+        "options": [
+          { "ru": "SIGTERM (15)", "en": "SIGTERM (15)" },
+          { "ru": "SIGKILL (9)", "en": "SIGKILL (9)" },
+          { "ru": "OOMKill", "en": "OOMKill" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "SIGTERM можно перехватить и корректно закрыть файлы/сокеты.", "en": "Processes can catch SIGTERM and clean up before exiting." }
+      }
+    ],
+    "relatedLevels": ["svc-02"]
+  },
+  {
+    "id": "th-systemd",
+    "stage": 2,
+    "track": "services",
+    "code": "SVC-02",
+    "readMinutes": 3,
+    "xp": 50,
+    "tags": ["systemd", "systemctl", "journalctl", "unit", "daemon-reload", "service", "boot"],
+    "title": {
+      "ru": "systemd, юниты и журнал journalctl",
+      "en": "systemd Units & journalctl"
+    },
+    "summary": {
+      "ru": "Как запускать приложения как системные демоны, включать автозапуск после ребута и быстро читать journald.",
+      "en": "Running apps as managed daemons, enabling boot autostart, and querying journald logs."
+    },
+    "analogy": {
+      "ru": "systemd — дирижёр сервера (PID 1): запускает сервисы в нужном порядке, перезапускает упавших и ведёт единый дневник всех событий.",
+      "en": "systemd is the conductor (PID 1): ordering startup, auto-restarting crashes, and centralizing logs."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Рабочий цикл сисадмина", "en": "Core systemd Loop" },
+        "body": {
+          "ru": "При сбое всегда иди по шагам: status → journalctl -u → правка конфига → restart. Команда enable --now сразу запускает сервис и добавляет его в автозагрузку.",
+          "en": "Debug in order: status → journalctl -u → fix config → restart. enable --now starts the unit and enables it on boot."
+        },
+        "commands": [
+          { "cmd": "systemctl status api", "note": { "ru": "Статус active/failed и последний лог", "en": "State & recent log line" } },
+          { "cmd": "journalctl -u api -n 50 --no-pager", "note": { "ru": "50 последних строк журнала api", "en": "Latest 50 journal entries" } },
+          { "cmd": "systemctl enable --now api", "note": { "ru": "Запустить сейчас + автозапуск", "en": "Start now & enable on boot" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Отредактировал .service файл и забыл daemon-reload.", "en": "Editing a .service file without running daemon-reload." },
+        "good": { "ru": "Всегда запускай systemctl daemon-reload перед restart.", "en": "Always run systemctl daemon-reload before restarting." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какая команда покажет логи конкретного systemd-сервиса api?", "en": "Which command reads logs for systemd unit api?" },
+        "options": [
+          { "ru": "journalctl -u api", "en": "journalctl -u api" },
+          { "ru": "systemd logs api", "en": "systemd logs api" },
+          { "ru": "cat /etc/api", "en": "cat /etc/api" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "journalctl -u <имя> фильтрует системный журнал по конкретному юниту.", "en": "journalctl -u filters journald entries by unit name." }
+      }
+    ],
+    "relatedLevels": ["svc-01"]
+  },
+  {
+    "id": "th-git-basics",
+    "stage": 2,
+    "track": "git",
+    "code": "GIT-01",
+    "readMinutes": 3,
+    "xp": 45,
+    "diagram": "git_flow",
+    "tags": ["git", "commit", "branch", "merge", "rebase", "diff", "stash", "rollback", "revert"],
+    "title": {
+      "ru": "Git для DevOps: база, ветки и откат",
+      "en": "Git Basics, Branching & Safe Reverts"
+    },
+    "summary": {
+      "ru": "Почему в DevOps всё хранят в Git (инфраструктура, пайплайны, конфиги), как устроены ветки и чем revert лучше reset --hard.",
+      "en": "Why DevOps keeps everything in Git, branching basics, and why revert beats reset --hard on shared branches."
+    },
+    "analogy": {
+      "ru": "Git — это система сохранений как в RPG. Коммит — чекпоинт, ветка — параллельный мир для эксперимента без риска сломать основное прохождение.",
+      "en": "Git is a video game save system: commits are checkpoints, branches are safe parallel timelines."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Ежедневные команды", "en": "Everyday Git Commands" },
+        "body": {
+          "ru": "На общей ветке main для отката плохого изменения используй git revert (создаёт новый «обратный» коммит, не переписывая историю коллег). git log --oneline быстро показывает историю релизов.",
+          "en": "On shared branches like main, undo bad commits with git revert (adds a safe reverse commit without rewriting history)."
+        },
+        "commands": [
+          { "cmd": "git status && git diff", "note": { "ru": "Что изменено до коммита", "en": "Inspect staged/unstaged changes" } },
+          { "cmd": "git log --oneline -n 10", "note": { "ru": "Компактная история 10 коммитов", "en": "Compact last 10 commits" } },
+          { "cmd": "git revert <commit-sha>", "note": { "ru": "Безопасный откат на main", "en": "Safe non-destructive rollback" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Делать git push --force в общую ветку main.", "en": "Force-pushing straight to shared main." },
+        "good": { "ru": "Защищай main правилами Branch Protection и работай через Pull Request.", "en": "Enable branch protection and ship changes via Pull Requests." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой командой безопаснее всего откатить ошибочный коммит в общей ветке main?", "en": "Safest command to undo a bad commit already pushed to main?" },
+        "options": [
+          { "ru": "git revert <sha>", "en": "git revert <sha>" },
+          { "ru": "git reset --hard && push -f", "en": "git reset --hard && push -f" },
+          { "ru": "rm -rf .git", "en": "rm -rf .git" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "git revert сохраняет историю чистой и не ломает локальные копии команды.", "en": "git revert preserves history cleanly for every collaborator." }
+      }
+    ]
+  },
+  {
+    "id": "th-git-workflows",
+    "stage": 2,
+    "track": "git",
+    "code": "GIT-02",
+    "readMinutes": 3,
+    "xp": 45,
+    "tags": ["github", "gitlab", "pull request", "ssh keys", "gitignore", "tags", "semver", "trunk"],
+    "title": {
+      "ru": "GitHub/GitLab, Pull Request и SemVer",
+      "en": "GitHub/GitLab, PRs, SSH & SemVer"
+    },
+    "summary": {
+      "ru": "Как работают команды в Git: code review, защита веток, семантическое версионирование (v1.2.3) и правило «ноль секретов в репо».",
+      "en": "Team workflows: PR reviews, SSH auth, semantic versioning (v1.2.3), and keeping secrets out of Git."
+    },
+    "analogy": {
+      "ru": "SemVer (MAJOR.MINOR.PATCH) — как номер модели: PATCH (1.0.1) — починили баг, MINOR (1.1.0) — добавили фичу, MAJOR (2.0.0) — ломающие изменения.",
+      "en": "SemVer (MAJOR.MINOR.PATCH): PATCH = bugfix, MINOR = new compatible feature, MAJOR = breaking change."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Гигиена репозитория", "en": "Repository Hygiene" },
+        "body": {
+          "ru": "Сразу добавляй .env, приватные ключи (*.pem, id_rsa) и артефакты сборки в .gitignore. Если секрет случайно попал в коммит — считай его скомпрометированным и перевыпусти (rotate) ключ!",
+          "en": "Ignore .env, private keys, and build artifacts in .gitignore. If a secret ever hits Git history, rotate it immediately — deleting it in the next commit is not enough!"
+        },
+        "commands": [
+          { "cmd": "git tag -a v1.2.0 -m 'Release 1.2.0'", "note": { "ru": "Пометить релиз аннотированным тегом", "en": "Create an annotated release tag" } },
+          { "cmd": "ssh-keygen -t ed25519 -C 'ops@mail'", "note": { "ru": "Сгенерировать современный SSH-ключ", "en": "Generate modern Ed25519 SSH key" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Думать, что удаление пароля в следующем коммите прячет его из Git.", "en": "Assuming deleting a leaked token in a new commit hides it." },
+        "good": { "ru": "Он навсегда остался в истории — обязательно отзови и сгенерируй новый ключ!", "en": "It stays in Git history — always revoke and rotate the credential!" }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Что означает рост первой цифры в версии с v1.4.2 на v2.0.0?", "en": "What does bumping v1.4.2 to v2.0.0 signal in SemVer?" },
+        "options": [
+          { "ru": "Ломающие (несовместимые) изменения", "en": "Breaking changes" },
+          { "ru": "Мелкая опечатка в README", "en": "Tiny README typo" },
+          { "ru": "Автосборка в понедельник", "en": "Scheduled Monday build" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "MAJOR-версия увеличивается при изменениях, ломающих обратную совместимость API или конфигов.", "en": "MAJOR bumps communicate incompatible API/config changes." }
+      }
+    ]
+  }
+]

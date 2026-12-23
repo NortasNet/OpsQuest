@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
@@ -22,6 +22,12 @@ class TheoryDiagramCard extends StatelessWidget {
       'vm_vs_docker' => _VmVsDockerDiagram(ru: strings.isRu),
       'cicd_pipe' => _CiCdDiagram(ru: strings.isRu),
       'golden_signals' => _GoldenSignalsDiagram(ru: strings.isRu),
+      'osi_layers' => _OsiLayersDiagram(ru: strings.isRu),
+      'deploy_strategies' => _DeployStrategiesDiagram(ru: strings.isRu),
+      'k8s_arch' => _K8sArchDiagram(ru: strings.isRu),
+      'observability_pillars' => _ObservabilityPillarsDiagram(ru: strings.isRu),
+      'git_flow' => _GitFlowDiagram(ru: strings.isRu),
+      'iac_flow' => _IacFlowDiagram(ru: strings.isRu),
       _ => const SizedBox.shrink(),
     };
 
@@ -94,6 +100,298 @@ class _FsTreeDiagram extends StatelessWidget {
               ],
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _OsiLayersDiagram extends StatelessWidget {
+  final bool ru;
+  const _OsiLayersDiagram({required this.ru});
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [
+      ('L7', 'Application', 'HTTP · DNS · SSH', OpsColors.emerald),
+      ('L6', 'Presentation', 'TLS / SSL · JSON', OpsColors.cyan),
+      ('L5', 'Session', ru ? 'Сессии / RPC' : 'Sessions / RPC', const Color(0xFF60A5FA)),
+      ('L4', 'Transport', 'TCP / UDP · Ports', OpsColors.amber),
+      ('L3', 'Network', 'IP · Routing · CIDR', const Color(0xFFF97316)),
+      ('L2', 'Data Link', 'Ethernet · MAC · ARP', OpsColors.violet),
+      ('L1', 'Physical', ru ? 'Кабель · Wi-Fi · Оптоволокно' : 'Cable · Wi-Fi · Fiber', OpsColors.textMuted),
+    ];
+    return Column(
+      children: [
+        for (final l in layers)
+          Container(
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: l.$4.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: l.$4.withValues(alpha: 0.45)),
+            ),
+            child: Row(
+              children: [
+                SizedBox(width: 28, child: Text(l.$1, style: monoStyle.copyWith(fontSize: 10.5, fontWeight: FontWeight.w800, color: l.$4))),
+                Expanded(child: Text(l.$2, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
+                Text(l.$3, style: monoStyle.copyWith(fontSize: 9.8, color: OpsColors.textSecondary)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DeployStrategiesDiagram extends StatelessWidget {
+  final bool ru;
+  const _DeployStrategiesDiagram({required this.ru});
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = [
+      ('Rolling', ru ? 'Замена по одному\nv1 → v1 → v2' : 'One-by-one swap\nv1 → v1 → v2', OpsColors.cyan),
+      ('Blue-Green', ru ? '2 копии, переключение\nза 1 сек.' : '2 full stacks,\ninstant flip', OpsColors.emerald),
+      ('Canary', ru ? '5% на v2 → проверка\n→ 100% трафика' : '5% to v2 → watch\n→ 100% rollout', OpsColors.amber),
+      ('Rollback', ru ? 'Откат на прошлый\nстабильный тег' : 'Revert to last\ngood image tag', OpsColors.rose),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 8,
+      mainAxisSpacing: 8,
+      childAspectRatio: 2.05,
+      children: [
+        for (final c in cards)
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: c.$3.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: c.$3.withValues(alpha: 0.45)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(c.$1, style: monoStyle.copyWith(fontSize: 11.2, fontWeight: FontWeight.w800, color: c.$3)),
+                const SizedBox(height: 3),
+                Text(c.$2, style: const TextStyle(fontSize: 10.2, color: OpsColors.textSecondary, height: 1.25)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _K8sArchDiagram extends StatelessWidget {
+  final bool ru;
+  const _K8sArchDiagram({required this.ru});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String label, Color c) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: c.withValues(alpha: 0.5)),
+          ),
+          child: Text(label, style: monoStyle.copyWith(fontSize: 10, fontWeight: FontWeight.w700, color: c)),
+        );
+
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E1B2A),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFF60A5FA).withValues(alpha: 0.5)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('CONTROL PLANE', style: monoStyle.copyWith(fontSize: 9.5, fontWeight: FontWeight.w800, color: const Color(0xFF60A5FA))),
+              const SizedBox(height: 6),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                chip('API Server', const Color(0xFF60A5FA)),
+                chip('etcd', OpsColors.amber),
+                chip('Scheduler', OpsColors.cyan),
+                chip('Controller', OpsColors.violet),
+              ]),
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 4),
+          child: Icon(Icons.swap_vert_rounded, color: OpsColors.borderBright, size: 18),
+        ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E1F1B),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: OpsColors.emerald.withValues(alpha: 0.5)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(ru ? 'WORKER NODE (СЕРВЕР)' : 'WORKER NODE', style: monoStyle.copyWith(fontSize: 9.5, fontWeight: FontWeight.w800, color: OpsColors.emerald)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                chip('kubelet', OpsColors.emerald),
+                chip('Pod (app)', OpsColors.cyan),
+                chip('Service', OpsColors.amber),
+                chip('Ingress', OpsColors.rose),
+              ]),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ObservabilityPillarsDiagram extends StatelessWidget {
+  final bool ru;
+  const _ObservabilityPillarsDiagram({required this.ru});
+
+  @override
+  Widget build(BuildContext context) {
+    final pillars = [
+      (ru ? 'Метрики' : 'Metrics', 'Prometheus\nGrafana', OpsColors.emerald, Icons.show_chart_rounded),
+      (ru ? 'Логи' : 'Logs', 'Loki / ELK\nJSON', OpsColors.amber, Icons.receipt_long_rounded),
+      (ru ? 'Трейсы' : 'Traces', 'Jaeger\nOpenTelemetry', OpsColors.cyan, Icons.alt_route_rounded),
+    ];
+    return Row(
+      children: [
+        for (var i = 0; i < pillars.length; i++) ...[
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+              decoration: BoxDecoration(
+                color: pillars[i].$3.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: pillars[i].$3.withValues(alpha: 0.45)),
+              ),
+              child: Column(
+                children: [
+                  Icon(pillars[i].$4, color: pillars[i].$3, size: 22),
+                  const SizedBox(height: 5),
+                  Text(pillars[i].$1, style: TextStyle(fontSize: 11.8, fontWeight: FontWeight.w800, color: pillars[i].$3)),
+                  const SizedBox(height: 3),
+                  Text(pillars[i].$2, textAlign: TextAlign.center, style: monoStyle.copyWith(fontSize: 9.2, color: OpsColors.textSecondary, height: 1.25)),
+                ],
+              ),
+            ),
+          ),
+          if (i + 1 < pillars.length) const SizedBox(width: 7),
+        ],
+      ],
+    );
+  }
+}
+
+class _GitFlowDiagram extends StatelessWidget {
+  final bool ru;
+  const _GitFlowDiagram({required this.ru});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _branchRow('main', ['c1', 'c2', 'merge PR', 'v1.2.0'], OpsColors.emerald),
+        const SizedBox(height: 8),
+        _branchRow('feature', ['↳ edit', 'test', 'PR review'], const Color(0xFFF97316)),
+        const SizedBox(height: 8),
+        Text(
+          ru ? 'Откат на общей ветке: используй git revert, не force-push.' : 'Rollback on shared main with git revert — never force-push.',
+          style: const TextStyle(fontSize: 11.2, color: OpsColors.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  Widget _branchRow(String name, List<String> nodes, Color c) => Row(
+        children: [
+          SizedBox(
+            width: 56,
+            child: Text(name, style: monoStyle.copyWith(fontSize: 10.5, fontWeight: FontWeight.w800, color: c)),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var i = 0; i < nodes.length; i++) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: c.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: c.withValues(alpha: 0.5)),
+                      ),
+                      child: Text(nodes[i], style: monoStyle.copyWith(fontSize: 9.8, color: OpsColors.textPrimary)),
+                    ),
+                    if (i + 1 < nodes.length)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Text('→', style: monoStyle.copyWith(color: c)),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+}
+
+class _IacFlowDiagram extends StatelessWidget {
+  final bool ru;
+  const _IacFlowDiagram({required this.ru});
+
+  @override
+  Widget build(BuildContext context) {
+    final steps = [
+      ('*.tf', ru ? 'Код' : 'Code', OpsColors.cyan),
+      ('plan', ru ? 'Дифф' : 'Diff', OpsColors.amber),
+      ('apply', ru ? 'Старт' : 'Build', OpsColors.emerald),
+      ('state', 'S3 Lock', OpsColors.violet),
+      ('Cloud', 'AWS/VPS', const Color(0xFF818CF8)),
+    ];
+    return Row(
+      children: [
+        for (var i = 0; i < steps.length; i++) ...[
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+              decoration: BoxDecoration(
+                color: steps[i].$3.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: steps[i].$3.withValues(alpha: 0.45)),
+              ),
+              child: Column(
+                children: [
+                  Text(steps[i].$1, style: monoStyle.copyWith(fontSize: 10, fontWeight: FontWeight.w800, color: steps[i].$3)),
+                  Text(steps[i].$2, style: const TextStyle(fontSize: 8.8, color: OpsColors.textMuted)),
+                ],
+              ),
+            ),
+          ),
+          if (i + 1 < steps.length)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 2),
+              child: Icon(Icons.chevron_right_rounded, size: 13, color: OpsColors.borderBright),
+            ),
+        ],
       ],
     );
   }

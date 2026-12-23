@@ -27,7 +27,7 @@ Learn Linux, systemd, networking, Nginx, Docker, Docker Compose, rollbacks, and 
   3. **Networking & Nginx:** `502 Bad Gateway` (`ss -tulpn`/`nginx -s reload`), broken DNS (`dig`/`/etc/hosts`)
   4. **Docker & Compose:** `docker run -p`, CrashLoop missing `ENV` (`docker logs`), Compose DNS + persistent volume
   5. **CI/CD & On-Call:** production release rollback (`git log`/image tag), OOMKill `137` memory limit & `docker image prune`
-- **Ops Academy / Теория (8 interactive lessons, RU/EN):** Linux filesystem, interactive `chmod rwx` calculator, systemd & signals, HTTP/Nginx 502 request flow, VM vs Docker layers, Docker Compose DNS & Volumes, CI/CD & Rollbacks, SRE Golden Signals + mini-quizzes and one-tap copyable commands.
+- **Ops Academy / Теория (32 lessons across 8 `roadmap.sh/devops` stages, RU/EN):** Linux OS & distros, filesystem, interactive `chmod rwx` calculator, Bash, `awk/sed/jq/cron/tmux`, processes & `systemd`, Git & workflows, OSI/TCP-IP, DNS/HTTP, SSH/firewalls, TLS/Nginx/Caddy, load balancing, Docker/Dockerfile/Compose, Cloud (AWS/GCP/Azure/Hetzner), Terraform/OpenTofu, Ansible, Secrets (Vault/SOPS), CI/CD, Deployment Strategies (Blue-Green/Canary), Kubernetes & Helm, GitOps (ArgoCD) & Service Mesh, Prometheus/Grafana, ELK/Loki & Tracing, SRE/SLO/Post-mortems, Python/Go, DB Backups (3-2-1), and KVM/RAID/LVM — complete with search, bookmarks, visual diagrams, quizzes & copyable commands!
 - **Built-in Cheat Sheet / Шпаргалка** (copy on tap), custom launcher icon, bottom navigation bar (`Play` / `Academy` / `Commands`), circular mastery progress ring & persistent XP / Stars / Ranks.
 - **Community-Friendly JSON Levels:** add new levels via Pull Request — see [CONTRIBUTING.md](CONTRIBUTING.md).
 

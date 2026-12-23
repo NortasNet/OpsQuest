@@ -1,0 +1,204 @@
+[
+  {
+    "id": "th-cloud-basics",
+    "stage": 5,
+    "track": "cloud",
+    "code": "CLD-01",
+    "readMinutes": 4,
+    "xp": 55,
+    "tags": ["aws", "gcp", "azure", "hetzner", "vpc", "iam", "s3", "ec2", "vps", "cloud"],
+    "title": {
+      "ru": "Облака: AWS, GCP, Azure и Hetzner",
+      "en": "Cloud Basics: AWS, GCP, Azure & Hetzner"
+    },
+    "summary": {
+      "ru": "Строительные блоки любого облака: Compute (EC2/VPS), Object Storage (S3), VPC-сети, Managed DB и IAM-права.",
+      "en": "Core cloud building blocks: Compute (EC2/VPS), Object Storage (S3), VPC networks, Managed DBs & IAM."
+    },
+    "analogy": {
+      "ru": "Свой сервер — как покупка генератора и проводка дома. Облако — розетка в стене: платишь только за потраченные киловатты и можешь удвоить мощность за 30 секунд.",
+      "en": "On-prem is buying a generator; cloud is a wall outlet — pay for what you use and scale in seconds."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Базовые сущности (одинаковые везде)", "en": "Core Primitives Everywhere" },
+        "body": {
+          "ru": "В AWS это EC2 (виртуалки), S3 (файловое хранилище), VPC (приватная сеть), RDS (управляемые БД), IAM (роли и доступы). Выучив эти 5 концепций в одном облаке, за вечер поймёшь Azure, GCP или DigitalOcean!",
+          "en": "In AWS: EC2 (VMs), S3 (object storage), VPC (private network), RDS (managed DB), IAM (permissions). Master those 5 once and Azure/GCP/Hetzner click immediately."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Работать под root-аккаунтом AWS и не ставить лимиты бюджета (Billing Alerts).", "en": "Using AWS root keys daily without billing alerts." },
+        "good": { "ru": "Включи MFA на root, создай IAM-роли с минимум прав и настрой алерты на бюджет.", "en": "Lock root behind MFA, use scoped IAM roles, and enable budget alerts." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой облачный сервис используется для хранения бэкапов, картинок и статики (Object Storage)?", "en": "Which cloud primitive stores backups, media, and static files (Object Storage)?" },
+        "options": [
+          { "ru": "S3 (Simple Storage Service)", "en": "S3 (Simple Storage Service)" },
+          { "ru": "IAM", "en": "IAM" },
+          { "ru": "VPC", "en": "VPC" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "S3 — стандарт индустрии для объектного хранилища (совместимый API есть у MinIO, R2, GCS).", "en": "S3 is the industry standard for object storage (shared by MinIO, R2, etc.)." }
+      }
+    ]
+  },
+  {
+    "id": "th-terraform",
+    "stage": 5,
+    "track": "iac",
+    "code": "IAC-01",
+    "readMinutes": 4,
+    "xp": 60,
+    "diagram": "iac_flow",
+    "tags": ["terraform", "opentofu", "iac", "state", "plan", "apply", "pulumi", "cloudformation"],
+    "title": {
+      "ru": "Terraform / OpenTofu: инфраструктура как код",
+      "en": "Terraform / OpenTofu: Infrastructure as Code"
+    },
+    "summary": {
+      "ru": "Как описывать серверы, сети, DNS и кластеры в .tf-файлах, зачем нужен terraform plan и как беречь tfstate.",
+      "en": "Declaring servers, networks, DNS & clusters in .tf files, why plan comes before apply, and securing tfstate."
+    },
+    "analogy": {
+      "ru": "Настраивать облако мышкой в консоли — как лепить дом из пластилина руками. Terraform — архитектурный чертёж: нажмёшь кнопку и получишь 100% одинаковый дом в dev, staging и prod.",
+      "en": "Clicking in cloud consoles is hand-sculpting clay; Terraform is a blueprint that builds identical dev/staging/prod copies."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Рабочий цикл IaC", "en": "The IaC Workflow" },
+        "body": {
+          "ru": "init скачивает провайдеры (AWS/Hetzner/Cloudflare). plan показывает дифф (что создастся, изменится или УДАЛИТСЯ!). apply применяет изменения и записывает текущее состояние в state-файл.",
+          "en": "init downloads providers. plan previews the exact diff (+ create / ~ update / - destroy!). apply executes changes and updates the state file."
+        },
+        "commands": [
+          { "cmd": "terraform init", "note": { "ru": "Инициализировать провайдеры и бэкенд", "en": "Init providers & state backend" } },
+          { "cmd": "terraform plan", "note": { "ru": "Предпросмотр изменений до применения", "en": "Preview changes safely" } },
+          { "cmd": "terraform apply", "note": { "ru": "Применить план к облаку", "en": "Apply infrastructure changes" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Коммитить terraform.tfstate в Git (там могут быть открытые пароли и ключи!).", "en": "Committing terraform.tfstate to Git (often leaks secrets!)." },
+        "good": { "ru": "Храни state удалённо (S3 + шифрование + state locking) и добавь *.tfstate в .gitignore.", "en": "Use an encrypted remote backend (S3 + locking) and ignore *.tfstate." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какая команда Terraform безопасно показывает план изменений без редактирования облака?", "en": "Which Terraform command previews changes without touching real infra?" },
+        "options": [
+          { "ru": "terraform plan", "en": "terraform plan" },
+          { "ru": "terraform destroy", "en": "terraform destroy" },
+          { "ru": "terraform nuke", "en": "terraform nuke" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "terraform plan строит сухой план (+/-/ ~) перед реальным apply.", "en": "terraform plan computes a dry-run diff before applying." }
+      }
+    ]
+  },
+  {
+    "id": "th-ansible",
+    "stage": 5,
+    "track": "iac",
+    "code": "IAC-02",
+    "readMinutes": 3,
+    "xp": 55,
+    "tags": ["ansible", "playbook", "inventory", "yaml", "idempotent", "ssh", "configuration management"],
+    "title": {
+      "ru": "Ansible: настройка сотен серверов по SSH",
+      "en": "Ansible: Agentless Config Management"
+    },
+    "summary": {
+      "ru": "Разница между Terraform (создать сервер) и Ansible (настроить внутри), inventory, playbooks и принцип идемпотентности.",
+      "en": "Terraform (provision infra) vs Ansible (configure OS), inventories, playbooks, and idempotency."
+    },
+    "analogy": {
+      "ru": "Terraform строит пустые квартиры, а Ansible заходит туда по SSH (без установки агентов!) и расставляет мебель: ставит Docker, Nginx, пользователей и firewall.",
+      "en": "Terraform builds empty apartments; Ansible walks in over SSH (agentless!) to install Docker, Nginx, users, and firewalls."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Суперсила — идемпотентность", "en": "Superpower: Idempotency" },
+        "body": {
+          "ru": "Идемпотентный playbook можно запускать 1 раз или 10 раз подряд — результат будет одинаковым, а уже настроенные серверы не тронутся (status: ok, а не changed). Флаг --check делает сухой прогон.",
+          "en": "Run an idempotent playbook once or 10 times — the end state is identical and already-configured hosts stay untouched. Use --check for dry runs."
+        },
+        "commands": [
+          { "cmd": "ansible-playbook -i hosts.ini site.yml --check", "note": { "ru": "Безопасный сухой прогон", "en": "Dry-run simulation" } },
+          { "cmd": "ansible all -i hosts.ini -m ping", "note": { "ru": "Проверить связь со всеми серверами", "en": "Verify SSH connectivity to fleet" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Писать в Ansible сырые команды shell/command для всего подряд.", "en": "Using raw shell tasks for everything in Ansible." },
+        "good": { "ru": "Используй нативные модули (apt, template, service, user) — они идемпотентны!", "en": "Use native modules (apt, template, service) to guarantee idempotency." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой протокол использует Ansible для управления Linux-серверами (без агента)?", "en": "Which protocol does Ansible use to manage Linux hosts agentlessly?" },
+        "options": [
+          { "ru": "SSH", "en": "SSH" },
+          { "ru": "FTP", "en": "FTP" },
+          { "ru": "SMTP", "en": "SMTP" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Ansible подключается по обычному SSH и не требует установки демонов на целевых машинах.", "en": "Ansible runs over standard SSH with zero agents required." }
+      }
+    ]
+  },
+  {
+    "id": "th-secrets",
+    "stage": 5,
+    "track": "security",
+    "code": "SEC-02",
+    "readMinutes": 3,
+    "xp": 55,
+    "tags": ["vault", "secrets", "sops", "age", "env", "kms", "sealed secrets", "rotation"],
+    "title": {
+      "ru": "Управление секретами: Vault, SOPS и rotation",
+      "en": "Secrets Management: Vault, SOPS & Rotation"
+    },
+    "summary": {
+      "ru": "Куда класть пароли БД, API-токены и TLS-ключи вместо чатов в Telegram и открытых .env в GitHub.",
+      "en": "Where DB passwords, API tokens, and TLS keys actually belong instead of Slack/Telegram or public repos."
+    },
+    "analogy": {
+      "ru": "Хранить пароли в коде — как приклеить ПИН-код от карты скотчем к самой карте. Vault — банковское хранилище с журналом выдачи и временными ключами.",
+      "en": "Hardcoding tokens is taping your PIN to your debit card. Vault is a bank safe with audit logs and short-lived leases."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Варианты для проектов любого размера", "en": "Right Tool for Your Scale" },
+        "body": {
+          "ru": "Маленький проект / GitOps: SOPS + age (шифрует значения прямо в Git!). Облако: AWS Secrets Manager / GCP Secret Manager. Крупная компания / K8s: HashiCorp Vault или External Secrets Operator.",
+          "en": "Small/GitOps: SOPS + age (encrypts values inside Git!). Cloud: AWS/GCP Secret Manager. Enterprise/K8s: HashiCorp Vault or External Secrets Operator."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Пересылать продовые .env файлы в Telegram/Slack открытым текстом.", "en": "Pasting production .env files into team chats." },
+        "good": { "ru": "Передавай секреты через зашифрованный менеджер и регулярно их ротируй.", "en": "Share secrets via encrypted vaults and rotate periodically." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой инструмент позволяет безопасно хранить ЗАШИФРОВАННЫЕ секреты прямо в Git-репозитории?", "en": "Which tool lets you commit ENCRYPTED secrets safely to Git?" },
+        "options": [
+          { "ru": "Mozilla SOPS (+ age/KMS)", "en": "Mozilla SOPS (+ age/KMS)" },
+          { "ru": "Plain .env file", "en": "Plain .env file" },
+          { "ru": "README.md", "en": "README.md" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "SOPS шифрует только значения ключей в YAML/JSON/ENV, оставляя структуру читаемой для code review.", "en": "SOPS encrypts secret values while keeping keys diff-friendly for reviews." }
+      }
+    ]
+  }
+]

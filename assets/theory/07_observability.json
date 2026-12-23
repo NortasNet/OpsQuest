@@ -1,0 +1,149 @@
+[
+  {
+    "id": "th-metrics",
+    "stage": 7,
+    "track": "obs",
+    "code": "OBS-01",
+    "readMinutes": 3,
+    "xp": 55,
+    "diagram": "observability_pillars",
+    "tags": ["prometheus", "grafana", "metrics", "alertmanager", "opentelemetry", "promql", "monitoring"],
+    "title": {
+      "ru": "Метрики: Prometheus, Grafana и Alertmanager",
+      "en": "Metrics: Prometheus, Grafana & Alerts"
+    },
+    "summary": {
+      "ru": "Как собирают метрики (pull vs push), основы PromQL, дашборды Grafana и правила умного алертинга без спама.",
+      "en": "Pull-based metric scraping, PromQL basics, Grafana dashboards, and actionable alerts without fatigue."
+    },
+    "analogy": {
+      "ru": "Prometheus — умный термометр, который каждые 15 секунд опрашивает /metrics всех сервисов. Grafana — красивый экран с графиками, а Alertmanager — будильник, который шлёт тревогу в Telegram.",
+      "en": "Prometheus polls /metrics every 15s, Grafana draws dashboards, and Alertmanager wakes you up when thresholds break."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "3 типа метрик", "en": "Core Metric Types" },
+        "body": {
+          "ru": "Counter (только растёт — число запросов/ошибок), Gauge (ходит вверх-вниз — RAM/температура/очередь), Histogram (распределение задержек p50/p95/p99).",
+          "en": "Counter (monotonic total requests/errors), Gauge (current CPU/RAM/queue depth), Histogram (latency quantiles p50/p95/p99)."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Ставить алерты на каждый чих (CPU > 50%) — команда перестаёт их замечать (alert fatigue).", "en": "Paging on noisy thresholds like CPU > 50% (alert fatigue)." },
+        "good": { "ru": "Буди человека только при реальном влиянии на пользователя (высокие ошибки 5xx, падение SLO).", "en": "Page only on actionable user impact (error rate, outage, SLO burn)." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Почему для оценки задержки ответа (Latency) смотрят p95/p99, а не только среднее?", "en": "Why track p95/p99 latency instead of just the average?" },
+        "options": [
+          { "ru": "Среднее скрывает медленные выбросы у части пользователей", "en": "Averages hide painful slow tail requests" },
+          { "ru": "Так быстрее рисуется график", "en": "Charts render faster" },
+          { "ru": "p99 всегда равно нулю", "en": "p99 is always zero" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Если 90% запросов идут 50ms, а 10% зависают на 5 секунд, среднее выглядит «нормальным», но клиенты страдают!", "en": "Tail latency exposes severe slowdowns masked by healthy averages." }
+      }
+    ]
+  },
+  {
+    "id": "th-logs-traces",
+    "stage": 7,
+    "track": "obs",
+    "code": "OBS-02",
+    "readMinutes": 3,
+    "xp": 55,
+    "tags": ["loki", "elk", "elasticsearch", "kibana", "jaeger", "tracing", "opentelemetry", "json logs"],
+    "title": {
+      "ru": "Логи (ELK/Loki) и распределённый трейсинг",
+      "en": "Centralized Logs (ELK/Loki) & Tracing"
+    },
+    "summary": {
+      "ru": "Зачем собирать логи с 50 серверов в одно место, плюсы структурированного JSON и как Jaeger находит тормозной микросервис.",
+      "en": "Why centralize logs across fleets, structured JSON logging, and tracing slow calls with Jaeger/OpenTelemetry."
+    },
+    "analogy": {
+      "ru": "Трейсинг (trace_id) — трек-номер посылки: видно, на каком складе (микросервисе) заказ пролежал лишние 3 секунды!",
+      "en": "Distributed tracing (trace_id) is a parcel tracking number revealing exactly which service stalled your request."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "ELK против Grafana Loki", "en": "ELK Stack vs Grafana Loki" },
+        "body": {
+          "ru": "ELK (Elasticsearch + Logstash + Kibana) индексирует весь текст логов (быстро, но ест много RAM/диска). Loki индексирует только метки (labels) — в разы дешевле и идеально дружит с Grafana!",
+          "en": "ELK indexes full log bodies (powerful, heavy on RAM/disk). Loki indexes only labels — dramatically cheaper and native to Grafana."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Печатать пароли, токены и номера карт в логах приложения.", "en": "Logging tokens, passwords, or PII in stdout." },
+        "good": { "ru": "Пиши структурированный JSON без секретов и добавляй request_id / trace_id.", "en": "Emit structured JSON with request_id and zero secrets." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой стек считается более лёгкой и дешёвой альтернативой ELK, индексирующей только метки?", "en": "Which log stack indexes only labels as a lighter alternative to ELK?" },
+        "options": [
+          { "ru": "Grafana Loki", "en": "Grafana Loki" },
+          { "ru": "Cron", "en": "Cron" },
+          { "ru": "Nginx", "en": "Nginx" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Loki вдохновлён Prometheus: индексирует labels вместо полного текста строк.", "en": "Loki borrows Prometheus's label-indexing design for efficiency." }
+      }
+    ]
+  },
+  {
+    "id": "th-sre-oncall",
+    "stage": 7,
+    "track": "sre",
+    "code": "SRE-01",
+    "readMinutes": 3,
+    "xp": 60,
+    "diagram": "golden_signals",
+    "tags": ["sre", "on-call", "sla", "slo", "sli", "error budget", "post-mortem", "oomkill", "mttr"],
+    "title": {
+      "ru": "SRE, On-Call, SLA/SLO и Post-Mortem",
+      "en": "SRE, On-Call, SLA/SLO & Post-Mortems"
+    },
+    "summary": {
+      "ru": "4 Золотых сигнала Google SRE, разница между SLI/SLO/SLA, бюджет ошибок и культура разбора аварий без поиска виноватых.",
+      "en": "4 Golden Signals, SLI/SLO/SLA, error budgets, and running blameless post-mortems."
+    },
+    "analogy": {
+      "ru": "SLO 99.9% = до 43 минут допустимого простоя в месяц (Error Budget). Если бюджет сгорел — стопаем фичи и чиним надёжность!",
+      "en": "99.9% SLO allows ~43 min/month downtime (your Error Budget). When burned, pause features and invest in reliability!"
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Алгоритм спокойного дежурства (On-Call)", "en": "Calm On-Call Playbook" },
+        "body": {
+          "ru": "1) Подтверди алерт (Ack) и проверь масштаб. 2) Сначала верни сервис пользователям (rollback / restart / scale), потом ищи глубокую причину. 3) Зафиксируй факты и напиши blameless post-mortem с конкретным действием, чтобы авария не повторилась.",
+          "en": "1) Ack the alert & assess blast radius. 2) Mitigate user impact first (rollback/scale). 3) Write a blameless post-mortem with concrete preventive actions."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Наказывать инженера за ошибку на проде — команда начнёт скрывать проблемы.", "en": "Blaming engineers for incidents — people start hiding mistakes." },
+        "good": { "ru": "Исправляй процесс, автоматизацию и тесты, чтобы ошибиться случайно стало невозможно.", "en": "Fix systems and guardrails instead of blaming people." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какая метрика входит в 4 Золотых сигнала SRE?", "en": "Which metric belongs to the 4 Golden Signals?" },
+        "options": [
+          { "ru": "Latency (задержка ответа)", "en": "Latency (response time)" },
+          { "ru": "Размер обоев сервера", "en": "Server wallpaper size" },
+          { "ru": "Количество чашек кофе", "en": "Cups of coffee consumed" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "4 Золотых сигнала: Latency, Traffic, Errors, Saturation.", "en": "Latency, Traffic, Errors, and Saturation." }
+      }
+    ],
+    "relatedLevels": ["cicd-02"]
+  }
+]

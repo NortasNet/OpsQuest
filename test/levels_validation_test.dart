@@ -51,24 +51,33 @@ void main() {
       );
     }
 
-    // Validate theory curriculum integrity & links
+    // Validate all modular roadmap.sh/devops theory packs
     final levelIds = allLevels.map((l) => l.id).toSet();
-    final theoryFile = File(TheoryLoader.assetPath);
-    expect(theoryFile.existsSync(), isTrue, reason: 'Missing theory curriculum JSON');
-    final rawLessons = jsonDecode(theoryFile.readAsStringSync()) as List<dynamic>;
-    expect(rawLessons.length, greaterThanOrEqualTo(8));
-    for (final raw in rawLessons) {
-      final lesson = TheoryLesson.fromJson(raw as Map<String, dynamic>);
-      expect(lesson.title.ru, isNotEmpty, reason: '${lesson.id}: missing RU title');
-      expect(lesson.title.en, isNotEmpty, reason: '${lesson.id}: missing EN title');
-      expect(lesson.sections, isNotEmpty, reason: '${lesson.id}: missing sections');
-      for (final q in lesson.quiz) {
-        expect(q.options.length, greaterThanOrEqualTo(2));
-        expect(q.correctIndex, inInclusiveRange(0, q.options.length - 1));
-      }
-      for (final rel in lesson.relatedLevelIds) {
-        expect(levelIds.contains(rel), isTrue, reason: '${lesson.id}: unknown level $rel');
+    final seenLessonIds = <String>{};
+    var lessonCount = 0;
+
+    for (final relPath in TheoryLoader.packAssets) {
+      final theoryFile = File(relPath);
+      expect(theoryFile.existsSync(), isTrue, reason: 'Missing theory pack $relPath');
+      final rawLessons = jsonDecode(theoryFile.readAsStringSync()) as List<dynamic>;
+      for (final raw in rawLessons) {
+        final lesson = TheoryLesson.fromJson(raw as Map<String, dynamic>);
+        expect(seenLessonIds.add(lesson.id), isTrue, reason: 'Duplicate lesson id ${lesson.id}');
+        expect(lesson.stage, inInclusiveRange(1, 8), reason: '${lesson.id}: invalid stage');
+        expect(lesson.title.ru, isNotEmpty, reason: '${lesson.id}: missing RU title');
+        expect(lesson.title.en, isNotEmpty, reason: '${lesson.id}: missing EN title');
+        expect(lesson.sections, isNotEmpty, reason: '${lesson.id}: missing sections');
+        for (final q in lesson.quiz) {
+          expect(q.options.length, greaterThanOrEqualTo(2));
+          expect(q.correctIndex, inInclusiveRange(0, q.options.length - 1));
+        }
+        for (final rel in lesson.relatedLevelIds) {
+          expect(levelIds.contains(rel), isTrue, reason: '${lesson.id}: unknown level $rel');
+        }
+        lessonCount++;
       }
     }
+
+    expect(lessonCount, equals(32));
   });
 }

@@ -10,6 +10,7 @@ class ProgressStore extends ChangeNotifier {
   static const _kXp = 'opsquest.xp';
   static const _kProgress = 'opsquest.progress';
   static const _kLessons = 'opsquest.lessons';
+  static const _kBookmarks = 'opsquest.bookmarks';
 
   SharedPreferences? _prefs;
   AppLanguage language = AppLanguage.ru;
@@ -17,6 +18,7 @@ class ProgressStore extends ChangeNotifier {
   int xp = 0;
   final Map<String, LevelProgress> completed = {};
   final Set<String> completedLessons = {};
+  final Set<String> bookmarkedLessons = {};
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
@@ -41,6 +43,10 @@ class ProgressStore extends ChangeNotifier {
     completedLessons
       ..clear()
       ..addAll(savedLessons);
+    final savedBookmarks = _prefs?.getStringList(_kBookmarks) ?? const [];
+    bookmarkedLessons
+      ..clear()
+      ..addAll(savedBookmarks);
     notifyListeners();
   }
 
@@ -100,13 +106,23 @@ class ProgressStore extends ChangeNotifier {
     return true;
   }
 
+  Future<void> toggleBookmark(String lessonId) async {
+    if (!bookmarkedLessons.remove(lessonId)) {
+      bookmarkedLessons.add(lessonId);
+    }
+    await _prefs?.setStringList(_kBookmarks, bookmarkedLessons.toList());
+    notifyListeners();
+  }
+
   Future<void> resetAll() async {
     xp = 0;
     completed.clear();
     completedLessons.clear();
+    bookmarkedLessons.clear();
     await _prefs?.remove(_kXp);
     await _prefs?.remove(_kProgress);
     await _prefs?.remove(_kLessons);
+    await _prefs?.remove(_kBookmarks);
     notifyListeners();
   }
 }

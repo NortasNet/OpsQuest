@@ -1,0 +1,262 @@
+[
+  {
+    "id": "th-osi-tcpip",
+    "stage": 3,
+    "track": "networking",
+    "code": "NET-01",
+    "readMinutes": 4,
+    "xp": 55,
+    "diagram": "osi_layers",
+    "tags": ["osi", "tcp", "udp", "ip", "cidr", "subnet", "nat", "ports", "3-way handshake"],
+    "title": {
+      "ru": "Модель OSI, TCP/UDP и подсети CIDR",
+      "en": "OSI Model, TCP/UDP & CIDR Subnets"
+    },
+    "summary": {
+      "ru": "Как пакеты путешествуют по сети, разница между надёжным TCP и быстрым UDP и как читать запись 10.0.0.0/24.",
+      "en": "How packets travel through layers, reliable TCP vs fast UDP, and decoding 10.0.0.0/24 CIDR notation."
+    },
+    "analogy": {
+      "ru": "TCP — заказное письмо с уведомлением о доставке (HTTP, SSH, SQL). UDP — прямая радиотрансляция: быстрее, без переспросов (DNS, игры, видео, WireGuard).",
+      "en": "TCP is certified mail with delivery receipts (HTTP, SSH, DB). UDP is live radio: faster with no retries (DNS, streaming, WireGuard)."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Ключевые порты, которые нужно знать наизусть", "en": "Ports Every Engineer Knows" },
+        "body": {
+          "ru": "22 = SSH, 53 = DNS, 80 = HTTP, 443 = HTTPS, 3306 = MySQL, 5432 = PostgreSQL, 6379 = Redis. Подсеть /24 содержит 256 адресов (10.0.0.0–10.0.0.255), /16 — 65 536 адресов.",
+          "en": "22 = SSH, 53 = DNS, 80 = HTTP, 443 = HTTPS, 3306 = MySQL, 5432 = Postgres, 6379 = Redis. A /24 CIDR holds 256 IPs; /16 holds 65,536."
+        },
+        "commands": [
+          { "cmd": "ip addr show", "note": { "ru": "IP-адреса и интерфейсы сервера", "en": "Server network interfaces & IPs" } },
+          { "cmd": "ss -tulpn", "note": { "ru": "Все открытые TCP/UDP порты и PID", "en": "Listening TCP/UDP sockets & PIDs" } },
+          { "cmd": "mtr -r -c 5 8.8.8.8", "note": { "ru": "Трассировка маршрута и потери пакетов", "en": "Trace hops & packet loss" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Открывать порт базы данных 5432/3306 на 0.0.0.0 в интернет.", "en": "Exposing DB ports 5432/3306 directly to 0.0.0.0." },
+        "good": { "ru": "Базы должны слушать только приватную сеть или localhost / VPN (WireGuard/Tailscale).", "en": "Keep databases bound to private subnets or VPN only." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Сколько IP-адресов всего в подсети 192.168.1.0/24?", "en": "How many total IP addresses are in 192.168.1.0/24?" },
+        "options": [
+          { "ru": "256", "en": "256" },
+          { "ru": "24", "en": "24" },
+          { "ru": "1024", "en": "1024" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "В IPv4 32 бита: 32 - 24 = 8 бит на хост -> 2^8 = 256 адресов.", "en": "IPv4 has 32 bits: 32 - 24 = 8 host bits → 2^8 = 256 addresses." }
+      }
+    ]
+  },
+  {
+    "id": "th-dns-http",
+    "stage": 3,
+    "track": "networking",
+    "code": "NET-02",
+    "readMinutes": 4,
+    "xp": 55,
+    "diagram": "request_flow",
+    "tags": ["dns", "http", "https", "502", "504", "dig", "curl", "hosts", "a record", "cname"],
+    "title": {
+      "ru": "DNS-записи, HTTP-коды и Nginx 502",
+      "en": "DNS Records, HTTP Codes & Nginx 502"
+    },
+    "summary": {
+      "ru": "A, AAAA, CNAME, MX, TXT — как работает DNS, и чем отличаются ошибки 401/403/404 от 500/502/503/504.",
+      "en": "A, AAAA, CNAME, MX, TXT records and decoding 4xx vs 5xx status codes in seconds."
+    },
+    "analogy": {
+      "ru": "DNS — телефонная книга интернета. 4xx ошибки — виноват клиент/запрос, 5xx ошибки — проблема на стороне сервера или прокси.",
+      "en": "DNS is the internet's phonebook. 4xx = client request issue; 5xx = server/proxy problem."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Главные записи DNS и коды ответа", "en": "Core DNS Types & HTTP Codes" },
+        "body": {
+          "ru": "A → IPv4, AAAA → IPv6, CNAME → псевдоним на другой домен, MX → почтовый сервер, TXT → подтверждение домена и SPF/DKIM. Код 502 — прокси не достучался до бэкенда; 504 — бэкенд не успел ответить (таймаут).",
+          "en": "A → IPv4, AAAA → IPv6, CNAME → alias, MX → mail, TXT → verification/SPF. 502 = upstream unreachable; 504 = upstream timed out."
+        },
+        "commands": [
+          { "cmd": "dig +short example.com A", "note": { "ru": "Быстрый запрос IP-адреса", "en": "Quick A-record lookup" } },
+          { "cmd": "curl -Iv https://example.com", "note": { "ru": "Только заголовки и код ответа", "en": "Headers & HTTP status only" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Думать, что Nginx 502 означает поломку самого Nginx.", "en": "Assuming Nginx 502 means Nginx itself is broken." },
+        "good": { "ru": "Чаще всего виноват бэкенд (упал или слушает другой порт — проверь ss -tulpn!).", "en": "Check the upstream app and port first via ss -tulpn!" }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Чем 504 Gateway Timeout отличается от 502 Bad Gateway?", "en": "How does 504 differ from 502?" },
+        "options": [
+          { "ru": "504 — бэкенд принял запрос, но слишком долго отвечал", "en": "504 means upstream took too long to respond" },
+          { "ru": "504 — ошибка DNS", "en": "504 is a DNS error" },
+          { "ru": "504 — страница не найдена", "en": "504 means page not found" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "При 502 соединение не удалось, а при 504 прокси ждал ответа дольше proxy_read_timeout.", "en": "502 = failed connection; 504 = upstream responded slower than timeout." }
+      }
+    ],
+    "relatedLevels": ["net-01", "net-02"]
+  },
+  {
+    "id": "th-ssh-firewall",
+    "stage": 3,
+    "track": "security",
+    "code": "SEC-01",
+    "readMinutes": 4,
+    "xp": 55,
+    "tags": ["ssh", "firewall", "ufw", "iptables", "nftables", "fail2ban", "hardening", "vpn", "wireguard", "tailscale"],
+    "title": {
+      "ru": "Защита сервера: SSH, Firewall и VPN",
+      "en": "Server Hardening: SSH, Firewalls & VPN"
+    },
+    "summary": {
+      "ru": "Чек-лист базовой безопасности любого VPS: ключи вместо паролей, ufw/nftables, fail2ban и приватная сеть Tailscale.",
+      "en": "Essential VPS hardening checklist: SSH keys, ufw/nftables, fail2ban, and WireGuard/Tailscale private access."
+    },
+    "analogy": {
+      "ru": "Firewall — как охрана на входе в здание: правило по умолчанию «закрыть всё» (default deny), пускаем только тех, у кого есть пропуск на нужный порт (22, 80, 443).",
+      "en": "A firewall is building security: default deny everything, and allow only required doors (22, 80, 443)."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Первые 5 минут после покупки VPS", "en": "First 5 Minutes on a Fresh VPS" },
+        "body": {
+          "ru": "1) Создай обычного пользователя с sudo. 2) Настрой вход строго по SSH-ключу Ed25519 (отключи PasswordAuthentication и PermitRootLogin). 3) Включи ufw. 4) Поставь fail2ban или спрячь SSH за WireGuard/Tailscale.",
+          "en": "1) Create a non-root sudo user. 2) Enforce Ed25519 SSH keys (disable password & root login). 3) Enable ufw. 4) Add fail2ban or restrict SSH to WireGuard/Tailscale."
+        },
+        "commands": [
+          { "cmd": "ufw allow 22/tcp && ufw allow 80,443/tcp && ufw enable", "note": { "ru": "Сначала разреши SSH, потом включай!", "en": "Allow SSH first, then enable!" } },
+          { "cmd": "ufw status verbose", "note": { "ru": "Проверить активные правила", "en": "Inspect active firewall rules" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Включить ufw до добавления правила allow 22/tcp — потеряешь доступ к серверу!", "en": "Enabling ufw before allowing port 22 — locking yourself out!" },
+        "good": { "ru": "Всегда открывай SSH первым делом и держи открытой вторую вкладку при правке sshd_config.", "en": "Allow SSH first and keep a backup SSH session open while testing." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какую настройку стоит отключить в /etc/ssh/sshd_config после настройки SSH-ключей?", "en": "Which sshd_config option should you disable after setting up SSH keys?" },
+        "options": [
+          { "ru": "PasswordAuthentication no", "en": "PasswordAuthentication no" },
+          { "ru": "PubkeyAuthentication no", "en": "PubkeyAuthentication no" },
+          { "ru": "Port 0", "en": "Port 0" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Отключение входа по паролю полностью закрывает сервер от перебора (brute-force).", "en": "Disabling password auth stops brute-force SSH attacks cold." }
+      }
+    ]
+  },
+  {
+    "id": "th-tls-proxy",
+    "stage": 3,
+    "track": "networking",
+    "code": "NET-03",
+    "readMinutes": 3,
+    "xp": 50,
+    "tags": ["tls", "ssl", "https", "nginx", "caddy", "letsencrypt", "certbot", "reverse proxy"],
+    "title": {
+      "ru": "TLS/SSL, сертификаты и Reverse Proxy",
+      "en": "TLS/SSL, Certificates & Reverse Proxy"
+    },
+    "summary": {
+      "ru": "Зачем нужен Reverse Proxy (Nginx/Caddy), как работает бесплатный HTTPS от Let's Encrypt и проверка срока сертификата.",
+      "en": "Why reverse proxies (Nginx/Caddy) sit in front of apps, Let's Encrypt HTTPS, and checking cert expiry."
+    },
+    "analogy": {
+      "ru": "Reverse Proxy — это единый фасад здания: снаружи HTTPS на порту 443, а внутри он сам рассылает запросы в разные сервисы (/api → 8081, /admin → 9000).",
+      "en": "A reverse proxy is one secure storefront: terminating HTTPS on 443 while routing /api and /admin internally."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Nginx vs Caddy", "en": "Nginx vs Caddy" },
+        "body": {
+          "ru": "Nginx — проверенный стандарт с максимальной гибкостью и скоростью (TLS настраивают через certbot). Caddy — современный сервер, который сам автоматически выпускает и продлевает сертификаты Let's Encrypt за 3 строки конфига!",
+          "en": "Nginx is the battle-tested standard (paired with certbot). Caddy automatically obtains and renews Let's Encrypt TLS certs in 3 lines of config."
+        },
+        "commands": [
+          { "cmd": "nginx -t && nginx -s reload", "note": { "ru": "Проверить и мягко обновить конфиг", "en": "Test syntax & reload gracefully" } },
+          { "cmd": "echo | openssl s_client -connect site.com:443 2>/dev/null | openssl x509 -noout -dates", "note": { "ru": "Проверить дату истечения SSL", "en": "Check TLS certificate expiry" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Забыть настроить автопродление SSL — сайт «упадёт» ровно через 90 дней.", "en": "Forgetting TLS auto-renewal — outage hits right at day 90." },
+        "good": { "ru": "Проверяй таймер certbot renew и добавь алерт за 14 дней до истечения.", "en": "Verify auto-renewal timers and alert 14 days before expiry." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой веб-сервер умеет автоматически выпускать и продлевать HTTPS-сертификаты «из коробки»?", "en": "Which proxy enables automatic HTTPS out of the box?" },
+        "options": [
+          { "ru": "Caddy", "en": "Caddy" },
+          { "ru": "netcat", "en": "netcat" },
+          { "ru": "cron", "en": "cron" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Caddy автоматически управляет сертификатами Let's Encrypt/ZeroSSL без ручной настройки certbot.", "en": "Caddy manages Let's Encrypt certificates automatically." }
+      }
+    ]
+  },
+  {
+    "id": "th-lb-cache",
+    "stage": 3,
+    "track": "networking",
+    "code": "NET-04",
+    "readMinutes": 3,
+    "xp": 50,
+    "tags": ["load balancer", "haproxy", "nginx", "cdn", "cloudflare", "cache", "redis", "healthcheck"],
+    "title": {
+      "ru": "Балансировка нагрузки, CDN и кэш",
+      "en": "Load Balancing, CDN & Caching"
+    },
+    "summary": {
+      "ru": "Как распределить миллион запросов между десятком серверов (Round Robin, Least Connections), health-checks и роль CDN.",
+      "en": "Distributing traffic across servers (Round Robin, Least Connections), health checks, and edge CDNs."
+    },
+    "analogy": {
+      "ru": "Балансировщик — диспетчер в банке: направляет новых клиентов к самому свободному окну и не отправляет никого к кассе на перерыве (failed healthcheck).",
+      "en": "A load balancer is a lobby host directing guests to the freest open desk and skipping closed ones."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Слои ускорения прода", "en": "Production Scaling Layers" },
+        "body": {
+          "ru": "CDN (Cloudflare) кэширует картинки/JS ближе к пользователю и отбивает DDoS. Балансировщик (HAProxy, Nginx, Cloud ALB) размазывает API-запросы по нескольким инстансам, а Redis кэширует частые ответы БД.",
+          "en": "CDNs cache static assets at the edge and absorb DDoS. Load balancers spread API traffic across healthy replicas; Redis caches hot DB reads."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Хранить пользовательские сессии только в памяти одного сервера за балансировщиком.", "en": "Keeping sessions in local RAM behind a load balancer." },
+        "good": { "ru": "Делай бэкенд stateless: сессии храни в Redis или JWT-токенах.", "en": "Keep apps stateless — store sessions in Redis or signed tokens." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Зачем балансировщику нужны health-checks (проверки здоровья)?", "en": "Why do load balancers run health checks?" },
+        "options": [
+          { "ru": "Автоматически исключать упавшие серверы из ротации трафика", "en": "Automatically stop sending traffic to unhealthy nodes" },
+          { "ru": "Сжимать картинки", "en": "Compress images" },
+          { "ru": "Менять DNS-домен", "en": "Rename DNS zones" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Если один сервер упал, остальные продолжают обслуживать пользователей без простоев.", "en": "Unhealthy backends are drained automatically so users stay unaffected." }
+      }
+    ]
+  }
+]

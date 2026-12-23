@@ -1,0 +1,293 @@
+[
+  {
+    "id": "th-os-distros",
+    "stage": 1,
+    "track": "linux",
+    "code": "LNX-01",
+    "readMinutes": 3,
+    "xp": 40,
+    "tags": ["linux", "ubuntu", "debian", "alpine", "rhel", "apt", "dnf", "apk", "kernel"],
+    "title": {
+      "ru": "ОС Linux, дистрибутивы и пакетные менеджеры",
+      "en": "Linux OS, Distros & Package Managers"
+    },
+    "summary": {
+      "ru": "Чем Ubuntu отличается от RHEL и Alpine, как устроено ядро Linux и как ставить софт через apt, dnf и apk.",
+      "en": "Ubuntu vs RHEL vs Alpine, how the Linux kernel works, and installing software with apt, dnf, and apk."
+    },
+    "analogy": {
+      "ru": "Ядро Linux — это двигатель автомобиля. Дистрибутивы (Ubuntu, Debian, Rocky Linux, Alpine) — разные кузова и комплектации на одном двигателе.",
+      "en": "The Linux kernel is the engine; distributions (Ubuntu, Debian, Rocky, Alpine) are different car bodies and trims built around it."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Основные семейства дистрибутивов", "en": "Major Distro Families" },
+        "body": {
+          "ru": "Debian/Ubuntu (.deb, apt) — самый популярный выбор для VPS и новичков. RHEL/CentOS/Rocky/AlmaLinux (.rpm, dnf) — стандарт корпоративных серверов. Alpine (apk) — ультралёгкая ОС (~5 MB), королева Docker-образов.",
+          "en": "Debian/Ubuntu (.deb, apt) dominate cloud VPS and learning. RHEL/Rocky/AlmaLinux (.rpm, dnf) rule enterprise servers. Alpine (apk) is a tiny ~5 MB OS ideal for slim Docker images."
+        },
+        "commands": [
+          { "cmd": "cat /etc/os-release", "note": { "ru": "Узнать точный дистрибутив и версию", "en": "Check exact distro and version" } },
+          { "cmd": "uname -r", "note": { "ru": "Версия ядра Linux", "en": "Print Linux kernel version" } },
+          { "cmd": "apt update && apt install -y curl jq", "note": { "ru": "Обновить индексы и поставить пакеты (Ubuntu/Debian)", "en": "Update index & install packages (Ubuntu/Debian)" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Использовать тяжёлый ubuntu:latest для простого Go/Python контейнера.", "en": "Shipping tiny apps inside a bloated full Ubuntu image." },
+        "good": { "ru": "Для прода бери slim или alpine образы (меньше вес и меньше уязвимостей).", "en": "Prefer slim or alpine base images for smaller size and attack surface." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой дистрибутив чаще всего используют в Docker ради минимального размера (~5 MB)?", "en": "Which distro is famous for ultra-small (~5 MB) Docker images?" },
+        "options": [
+          { "ru": "Alpine Linux", "en": "Alpine Linux" },
+          { "ru": "Ubuntu Desktop", "en": "Ubuntu Desktop" },
+          { "ru": "Windows Server", "en": "Windows Server" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Alpine использует musl libc и busybox, поэтому базовый образ весит считанные мегабайты.", "en": "Alpine uses musl libc and busybox, keeping the base image around 5 MB." }
+      }
+    ]
+  },
+  {
+    "id": "th-linux-fs",
+    "stage": 1,
+    "track": "linux",
+    "code": "LNX-02",
+    "readMinutes": 3,
+    "xp": 45,
+    "diagram": "fs_tree",
+    "tags": ["linux", "filesystem", "etc", "var", "log", "grep", "tail", "cat", "pipes"],
+    "title": {
+      "ru": "Файловая система Linux и разбор логов",
+      "en": "Linux Filesystem & Log Hunting"
+    },
+    "summary": {
+      "ru": "Куда смотреть на сервере первым делом: /etc, /var/log, /opt, /proc и как быстро находить ошибки через grep и пайпы.",
+      "en": "Where to look first on any server: /etc, /var/log, /opt, /proc — and hunting errors fast with grep and pipes."
+    },
+    "analogy": {
+      "ru": "Сервер похож на ресторан: /etc — книга рецептов (конфиги), /var/log — журнал событий, /opt — кухня с приложениями, /proc — датчики температуры в реальном времени.",
+      "en": "A server is like a restaurant: /etc holds recipes (configs), /var/log is the logbook, /opt stores installed apps, and /proc exposes live kernel sensors."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Навигация и чтение логов", "en": "Navigation & Log Inspection" },
+        "body": {
+          "ru": "В Linux всё является файлом и растёт из корня /. Оператор | (пайп) передаёт вывод одной команды на вход другой, позволяя собирать мощные однострочники прямо на ходу.",
+          "en": "In Linux everything starts at /. The pipe | feeds one command's stdout into another's stdin, letting you compose powerful one-liners."
+        },
+        "commands": [
+          { "cmd": "ls -la /etc/app", "note": { "ru": "Файлы, скрытые точки, права и размер", "en": "Files, hidden entries, permissions & sizes" } },
+          { "cmd": "tail -f /var/log/nginx/error.log", "note": { "ru": "Смотреть свежие ошибки в реальном времени", "en": "Stream new error log lines live" } },
+          { "cmd": "grep -i error /var/log/app.log | tail -n 20", "note": { "ru": "Последние 20 ошибок без учёта регистра", "en": "Last 20 case-insensitive errors" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Выводить огромный лог целиком через cat.", "en": "Running cat on a multi-GB log file." },
+        "good": { "ru": "Используй tail -n, less или grep для точечного поиска.", "en": "Slice logs with tail -n, less, or grep." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Где в Linux обычно лежат конфигурационные файлы сервисов?", "en": "Where are service config files typically stored?" },
+        "options": [
+          { "ru": "/etc", "en": "/etc" },
+          { "ru": "/var/log", "en": "/var/log" },
+          { "ru": "/tmp", "en": "/tmp" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "/etc хранит конфиги, /var/log — логи, /tmp — временные файлы.", "en": "/etc stores configs, /var/log stores logs, and /tmp is temporary." }
+      }
+    ],
+    "relatedLevels": ["linux-01"]
+  },
+  {
+    "id": "th-linux-perms",
+    "stage": 1,
+    "track": "linux",
+    "code": "LNX-03",
+    "readMinutes": 4,
+    "xp": 50,
+    "diagram": "perms_rwx",
+    "tags": ["chmod", "chown", "permissions", "rwx", "df", "du", "inodes", "truncate", "logrotate"],
+    "title": {
+      "ru": "Права rwx, диски и ловушка inodes",
+      "en": "Permissions (rwx), Disks & Inode Traps"
+    },
+    "summary": {
+      "ru": "Маски 755/644/600, очистка диска (df/du/truncate) и загадка «место есть, а писать нельзя» (inodes 100%).",
+      "en": "Octal 755/644/600 modes, rescuing full disks, and solving 'space free yet cannot write' (100% inodes)."
+    },
+    "analogy": {
+      "ru": "У каждого файла есть 3 замочных скважины: Владелец (u), Группа (g), Остальные (o). Read = 4, Write = 2, Execute = 1. А inodes — это номерки в гардеробе: шкаф может быть полупустой, но если номерки кончились — куртку не повесишь!",
+      "en": "3 keyholes: Owner, Group, Others (r=4, w=2, x=1). Inodes are coat-check tickets: the rack may have space, yet zero tickets left means no new files!"
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Безопасные права доступа", "en": "Safe File Permissions" },
+        "body": {
+          "ru": "644 для обычных файлов, 755 для скриптов и каталогов, 600 строго для SSH-ключей и .env с паролями. chown меняет владельца (например, www-data для Nginx).",
+          "en": "Use 644 for data, 755 for scripts/dirs, and 600 for SSH keys and secret .env files. Use chown to transfer ownership."
+        },
+        "commands": [
+          { "cmd": "chmod +x /opt/app/deploy.sh", "note": { "ru": "Сделать скрипт исполняемым", "en": "Grant execute bit" } },
+          { "cmd": "chown -R www-data:www-data /var/www", "note": { "ru": "Рекурсивно сменить владельца", "en": "Recursively change owner" } }
+        ]
+      },
+      {
+        "heading": { "ru": "Диски и проверка inodes", "en": "Disks & Inode Exhaustion" },
+        "body": {
+          "ru": "Миллионы крошечных кэш-файлов способны съесть 100% inodes при 40% свободного места. Проверяй флагом -i у df!",
+          "en": "Millions of tiny cache files can exhaust 100% of inodes while disk space looks fine. Always check with df -i."
+        },
+        "commands": [
+          { "cmd": "df -h && df -i", "note": { "ru": "Место и таблица inodes", "en": "Disk usage and inode usage" } },
+          { "cmd": "du -sh /var/log/* | sort -h", "note": { "ru": "Отсортировать файлы по размеру", "en": "Sort entries by size" } },
+          { "cmd": "truncate -s 0 /var/log/huge.log", "note": { "ru": "Мгновенно обнулить открытый лог", "en": "Zero an open log file safely" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Ставить chmod 777 всем файлам подряд.", "en": "Applying chmod 777 everywhere." },
+        "good": { "ru": "Принцип минимальных привилегий: 600/644/755.", "en": "Follow least privilege: 600/644/755." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какая команда покажет, что закончились inodes (индексные дескрипторы)?", "en": "Which command reveals inode exhaustion?" },
+        "options": [
+          { "ru": "df -i", "en": "df -i" },
+          { "ru": "free -h", "en": "free -h" },
+          { "ru": "ls -s", "en": "ls -s" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "df -i выводит занятый процент таблицы inodes на каждом разделе.", "en": "df -i shows inode usage across mounted filesystems." }
+      }
+    ],
+    "relatedLevels": ["linux-02", "linux-03"]
+  },
+  {
+    "id": "th-bash-scripting",
+    "stage": 1,
+    "track": "linux",
+    "code": "LNX-04",
+    "readMinutes": 4,
+    "xp": 50,
+    "tags": ["bash", "shell", "scripting", "shebang", "set -euo pipefail", "exit code", "variables", "loops"],
+    "title": {
+      "ru": "Bash-скриптинг для автоматизации",
+      "en": "Bash Scripting for Automation"
+    },
+    "summary": {
+      "ru": "Как писать надёжные shell-скрипты: shebang, строгий режим set -euo pipefail, переменные, условия и коды возврата.",
+      "en": "Writing reliable shell scripts: shebang, strict mode (set -euo pipefail), variables, conditions, and exit codes."
+    },
+    "analogy": {
+      "ru": "Bash-скрипт — это макрос для терминала. Всё, что ты устал вводить руками трижды, оформляется в один файл и запускается по кнопке или расписанию.",
+      "en": "A Bash script is a terminal macro: anything you type three times becomes one repeatable, versioned file."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Шаблон безопасного DevOps-скрипта", "en": "Safe Production Script Header" },
+        "body": {
+          "ru": "Добавляй set -euo pipefail в начало каждого скрипта: -e падает при первой ошибке команды, -u запрещает пустые необъявленные переменные, -o pipefail ловит сбои внутри пайпов |.",
+          "en": "Put set -euo pipefail at the top: -e exits on error, -u errors on unset variables, and -o pipefail catches failures inside pipelines."
+        },
+        "commands": [
+          { "cmd": "#!/usr/bin/env bash\nset -euo pipefail", "note": { "ru": "Стандартная шапка надёжного скрипта", "en": "Standard safe script preamble" } },
+          { "cmd": "bash -n deploy.sh", "note": { "ru": "Проверить синтаксис без запуска", "en": "Dry-run syntax check" } },
+          { "cmd": "echo $?", "note": { "ru": "Код возврата последней команды (0 = ОК)", "en": "Last command exit code (0 = OK)" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Писать rm -rf $DIR/ без кавычек и set -u — если $DIR пуст, удалишь корень /!", "en": "Running rm -rf $DIR/ unquoted without set -u — empty var deletes /!" },
+        "good": { "ru": "Всегда оборачивай переменные в двойные кавычки \"$DIR\" и включай set -euo pipefail.", "en": "Always quote variables (\"$DIR\") and enable set -euo pipefail." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Зачем в Bash-скриптах пишут set -e?", "en": "Why do DevOps scripts include set -e?" },
+        "options": [
+          { "ru": "Немедленно остановить скрипт при ошибке любой команды", "en": "Exit immediately when any command fails" },
+          { "ru": "Включить цветной вывод", "en": "Enable colored output" },
+          { "ru": "Запустить скрипт в фоне", "en": "Run the script in background" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Без set -e скрипт молча продолжит выполнять опасные шаги даже после сбоя предыдущей команды.", "en": "Without set -e, a script keeps running subsequent commands after an earlier failure." }
+      }
+    ]
+  },
+  {
+    "id": "th-text-cron",
+    "stage": 1,
+    "track": "linux",
+    "code": "LNX-05",
+    "readMinutes": 4,
+    "xp": 50,
+    "tags": ["awk", "sed", "jq", "cron", "crontab", "tmux", "vim", "find", "xargs"],
+    "title": {
+      "ru": "awk, sed, jq, cron и tmux",
+      "en": "awk, sed, jq, cron & tmux"
+    },
+    "summary": {
+      "ru": "Арсенал сисадмина: правка файлов на лету, разбор JSON из API, задачи по расписанию (cron) и неубиваемые сессии (tmux).",
+      "en": "SysAdmin power tools: in-place editing, JSON parsing, scheduled jobs (cron), and persistent sessions (tmux)."
+    },
+    "analogy": {
+      "ru": "tmux — как вкладки браузера на удалённом сервере: даже если пропал интернет или сел телефон, все задачи внутри продолжают жить.",
+      "en": "tmux is like persistent browser tabs on a remote server — even if Wi-Fi drops, your work keeps running."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Обработка текста и JSON", "en": "Text & JSON Processing" },
+        "body": {
+          "ru": "sed меняет строки прямо в файле, awk вытаскивает нужные колонки из таблиц, а jq — спасение при работе с JSON-ответами от curl и Kubernetes API.",
+          "en": "sed edits lines in place, awk extracts columns from logs/tables, and jq slices JSON payloads from curl or APIs."
+        },
+        "commands": [
+          { "cmd": "sed -i 's/8080/8081/g' site.conf", "note": { "ru": "Замена текста прямо в файле", "en": "Replace text inside file" } },
+          { "cmd": "awk '{print $1}' access.log | sort | uniq -c", "note": { "ru": "Топ IP-адресов в логе Nginx", "en": "Count requests per IP in Nginx log" } },
+          { "cmd": "curl -s api/status | jq '.version'", "note": { "ru": "Достать поле из JSON", "en": "Extract a field from JSON" } }
+        ]
+      },
+      {
+        "heading": { "ru": "Расписание cron (5 полей)", "en": "Cron Schedule (5 Fields)" },
+        "body": {
+          "ru": "Формат crontab: минута час день месяц день_недели команда. Например, 0 3 * * * — запускать бэкап каждую ночь в 03:00.",
+          "en": "Crontab syntax: min hour dom month dow command. Example: 0 3 * * * runs a backup nightly at 03:00."
+        },
+        "commands": [
+          { "cmd": "crontab -e", "note": { "ru": "Редактировать расписание задач", "en": "Edit cron schedule" } },
+          { "cmd": "tmux new -s ops", "note": { "ru": "Создать живучую сессию терминала", "en": "Start persistent tmux session" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Запускать долгий бэкап по обычному SSH без tmux/screen.", "en": "Running a long backup over plain SSH without tmux." },
+        "good": { "ru": "Сначала зайди в tmux new -s backup, потом запускай задачу.", "en": "Wrap long jobs inside tmux so disconnects never kill them." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какая утилита специально создана для фильтрации и чтения JSON в терминале?", "en": "Which CLI tool is purpose-built for parsing JSON?" },
+        "options": [
+          { "ru": "jq", "en": "jq" },
+          { "ru": "df", "en": "df" },
+          { "ru": "ping", "en": "ping" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "jq позволяет красиво форматировать JSON, фильтровать массивы и вытаскивать нужные поля.", "en": "jq formats, queries, and transforms JSON cleanly on the command line." }
+      }
+    ]
+  }
+]

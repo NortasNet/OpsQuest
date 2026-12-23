@@ -1,0 +1,259 @@
+[
+  {
+    "id": "th-cicd-pipe",
+    "stage": 6,
+    "track": "cicd",
+    "code": "CI-01",
+    "readMinutes": 4,
+    "xp": 55,
+    "diagram": "cicd_pipe",
+    "tags": ["cicd", "github actions", "gitlab ci", "jenkins", "pipeline", "artifact", "runner", "build"],
+    "title": {
+      "ru": "CI/CD пайплайны: GitHub Actions и GitLab CI",
+      "en": "CI/CD Pipelines: GitHub Actions & GitLab CI"
+    },
+    "summary": {
+      "ru": "Как устроен конвейер от git push до продакшена: lint, test, build образа, scan уязвимостей и deploy.",
+      "en": "Automating git push to production: lint, test, image build, vulnerability scan, and deploy stages."
+    },
+    "analogy": {
+      "ru": "CI/CD — заводской конвейер с ОТК: бракованный код останавливается ещё на этапе тестов и никогда не попадает к покупателю.",
+      "en": "CI/CD is an automated assembly line with QA gates — broken code fails early before reaching users."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "CI vs Continuous Delivery vs Deployment", "en": "CI vs Delivery vs Deployment" },
+        "body": {
+          "ru": "CI (Integration) — автосборка и прогон тестов на каждый PR. Continuous Delivery — артефакт всегда готов к выкладке в 1 клик. Continuous Deployment — зелёный коммит автоматически летит в прод без участия человека!",
+          "en": "CI runs builds & tests on every PR. Delivery keeps artifacts ready for one-click release. Deployment ships green commits to prod automatically."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Собирать и заливать релизы руками с ноутбука (scp/ssh).", "en": "Deploying manually via scp/ssh from a laptop." },
+        "good": { "ru": "Вся сборка и деплой должны идти воспроизводимо через CI-раннер и Git.", "en": "Run every build & release reproducibly inside CI runners." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой этап CI обычно выполняется ПЕРВЫМ перед сборкой и деплоем?", "en": "Which CI step typically runs FIRST before pushing to production?" },
+        "options": [
+          { "ru": "Линтер и автотесты", "en": "Linting and automated tests" },
+          { "ru": "Удаление старых бэкапов", "en": "Deleting old backups" },
+          { "ru": "Отправка анонса пользователям", "en": "Sending user launch emails" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Быстрые проверки (lint + unit tests) мгновенно отсекают ошибки до дорогой сборки образов.", "en": "Fast checks catch mistakes before expensive builds or deploys." }
+      }
+    ]
+  },
+  {
+    "id": "th-deploy-strategies",
+    "stage": 6,
+    "track": "cicd",
+    "code": "CI-02",
+    "readMinutes": 4,
+    "xp": 60,
+    "diagram": "deploy_strategies",
+    "tags": ["rollback", "blue-green", "canary", "rolling", "latest", "zero downtime", "tag"],
+    "title": {
+      "ru": "Стратегии деплоя: Rolling, Blue-Green, Canary",
+      "en": "Deployment Strategies & Rollbacks"
+    },
+    "summary": {
+      "ru": "Как выкатывать новые версии без простоя, почему запрещён тег :latest и как откатить релиз за 10 секунд.",
+      "en": "Zero-downtime release strategies, banning :latest, and rolling back a bad release in 10 seconds."
+    },
+    "analogy": {
+      "ru": "Canary-релиз — как дегустатор: сначала новую версию видят 5% пользователей; если метрики зелёные — пускаем 100%, если пошли 500 — мгновенно возвращаем старую.",
+      "en": "Canary is a taste test: send 5% of traffic to v2 first; promote to 100% if healthy, or instant-rollback on errors."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Неизменяемые теги = безопасный Rollback", "en": "Immutable Tags = Instant Rollback" },
+        "body": {
+          "ru": "Blue-Green держит две полные копии прода и переключает трафик балансировщиком. Rolling обновляет контейнеры по одному. Canary постепенно увеличивает долю трафика. Никогда не деплой :latest!",
+          "en": "Blue-Green runs two identical environments and flips traffic. Rolling replaces instances one by one. Canary ramps traffic gradually. Never deploy :latest!"
+        },
+        "commands": [
+          { "cmd": "git log --oneline -n 5", "note": { "ru": "Найти предыдущий стабильный тег", "en": "Find previous known-good tag" } },
+          { "cmd": "docker images", "note": { "ru": "Проверить доступные локальные версии", "en": "Check cached stable images" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Пытаться чинить упавшую оплату на проде вживую вместо отката.", "en": "Hot-fixing live prod instead of rolling back." },
+        "good": { "ru": "Сначала rollback на стабильный тег, потом спокойный разбор причины.", "en": "Roll back first to stop user impact, then debug calmly." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "В чём суть стратегии Canary deployment?", "en": "What is the core idea of a Canary deployment?" },
+        "options": [
+          { "ru": "Подать новую версию сначала на малый % трафика и следить за ошибками", "en": "Route a small % of traffic to the new version while monitoring" },
+          { "ru": "Выключить все серверы на ночь", "en": "Shut down all servers overnight" },
+          { "ru": "Использовать только тег :latest", "en": "Always deploy :latest" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Canary ограничивает радиус поражения бага небольшой долей пользователей.", "en": "Canary limits blast radius by exposing only a tiny slice of users." }
+      }
+    ],
+    "relatedLevels": ["cicd-01"]
+  },
+  {
+    "id": "th-k8s-arch",
+    "stage": 6,
+    "track": "k8s",
+    "code": "K8S-01",
+    "readMinutes": 4,
+    "xp": 65,
+    "diagram": "k8s_arch",
+    "tags": ["kubernetes", "k8s", "k3s", "control plane", "etcd", "kubelet", "scheduler", "worker node"],
+    "title": {
+      "ru": "Архитектура Kubernetes (K8s): Control Plane и Nodes",
+      "en": "Kubernetes Architecture: Control Plane & Nodes"
+    },
+    "summary": {
+      "ru": "Зачем нужен Kubernetes поверх Docker, как устроены API Server, etcd, Scheduler, kubelet и с чего начать (k3s/kind).",
+      "en": "Why Kubernetes exists beyond Docker, API Server/etcd/Scheduler/kubelet roles, and easy practice with k3s/kind."
+    },
+    "analogy": {
+      "ru": "Docker — отдельный морской контейнер. Kubernetes — автоматический порт с кранами: сам решает, на какой корабль (Node) поставить контейнер, заменяет сломанные и масштабирует флот при шторме трафика.",
+      "en": "Docker is a shipping container; Kubernetes is the automated port dispatching containers onto ships, replacing failures, and scaling under load."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Кто за что отвечает", "en": "Key K8s Components" },
+        "body": {
+          "ru": "Control Plane — мозг кластера: API Server (вход для kubectl), etcd (база состояния), Scheduler (выбирает ноду для Pod), Controller Manager (следит, чтобы реальность совпадала с YAML). На Worker Nodes работают kubelet (агент) и containerd.",
+          "en": "Control Plane: API Server (kubectl endpoint), etcd (cluster state store), Scheduler (places Pods), Controller Manager (reconciles desired state). Worker Nodes run kubelet & containerd."
+        },
+        "commands": [
+          { "cmd": "kubectl get nodes -o wide", "note": { "ru": "Список узлов кластера и их статусы", "en": "List cluster nodes & status" } },
+          { "cmd": "kubectl cluster-info", "note": { "ru": "Проверить адрес Control Plane", "en": "Check Control Plane endpoint" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Тащить тяжёлый Kubernetes для одного маленького пет-проекта.", "en": "Running full Kubernetes for a single tiny side project." },
+        "good": { "ru": "Для 1–2 серверов часто достаточно Docker Compose; для обучения K8s бери лёгкий k3s.", "en": "Use Compose for simple hosts; learn K8s cleanly with lightweight k3s." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "В каком компоненте Kubernetes хранится всё состояние кластера (key-value БД)?", "en": "Which Kubernetes component stores the cluster's state?" },
+        "options": [
+          { "ru": "etcd", "en": "etcd" },
+          { "ru": "kube-proxy", "en": "kube-proxy" },
+          { "ru": "Nginx", "en": "Nginx" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "etcd — распределённое хранилище ключей, главный источник правды Kubernetes (требует регулярных бэкапов!).", "en": "etcd is K8s's distributed key-value store — always back it up!" }
+      }
+    ]
+  },
+  {
+    "id": "th-k8s-objects",
+    "stage": 6,
+    "track": "k8s",
+    "code": "K8S-02",
+    "readMinutes": 4,
+    "xp": 65,
+    "tags": ["pod", "deployment", "service", "ingress", "configmap", "secret", "helm", "kubectl", "hpa"],
+    "title": {
+      "ru": "Pods, Deployments, Services, Ingress и Helm",
+      "en": "Pods, Deployments, Ingress & Helm"
+    },
+    "summary": {
+      "ru": "Главные объекты Kubernetes, шпаргалка по kubectl для собеседований и зачем нужны Helm-чарты.",
+      "en": "Core K8s manifests, interview-ready kubectl debugging, and packaging stacks with Helm charts."
+    },
+    "analogy": {
+      "ru": "Pod — одноразовая капсула с контейнером. Deployment — менеджер, который держит ровно 3 живых капсулы. Service — стабильный внутренний номер телефона, а Ingress — входная дверь с доменом и HTTPS.",
+      "en": "Pod = disposable capsule. Deployment = manager keeping 3 alive. Service = stable internal phone number. Ingress = HTTPS front door."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Базовая отладка в kubectl", "en": "Essential kubectl Debugging" },
+        "body": {
+          "ru": "В K8s почти любая проблема находится тремя командами: get pods → describe pod (покажет события OOMKilled/ImagePullBackOff) → logs.",
+          "en": "Almost every K8s issue is solved with 3 commands: get pods → describe pod (events: OOMKilled/ImagePullBackOff) → logs."
+        },
+        "commands": [
+          { "cmd": "kubectl get pods -A", "note": { "ru": "Все поды во всех namespaces", "en": "List pods in all namespaces" } },
+          { "cmd": "kubectl describe pod <name>", "note": { "ru": "События, лимиты и причина CrashLoop", "en": "Events, limits & crash reason" } },
+          { "cmd": "kubectl logs -f <pod> --previous", "note": { "ru": "Логи прошлого упавшего запуска", "en": "Logs from previous crashed container" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Не задавать resources.requests/limits у Deployment в проде.", "en": "Deploying Pods without CPU/RAM requests and limits." },
+        "good": { "ru": "Всегда задавай requests/limits и readiness/liveness пробы!", "en": "Always configure requests/limits plus readiness/liveness probes." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой объект Kubernetes направляет внешний HTTP/HTTPS трафик с домена внутрь кластера?", "en": "Which K8s resource routes external HTTP/HTTPS domain traffic to Services?" },
+        "options": [
+          { "ru": "Ingress", "en": "Ingress" },
+          { "ru": "ConfigMap", "en": "ConfigMap" },
+          { "ru": "CronJob", "en": "CronJob" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Ingress (через контроллер Nginx/Traefik) связывает домены и TLS с внутренними Services.", "en": "Ingress maps hostnames, paths, and TLS certificates to internal Services." }
+      }
+    ]
+  },
+  {
+    "id": "th-gitops-mesh",
+    "stage": 6,
+    "track": "k8s",
+    "code": "K8S-03",
+    "readMinutes": 3,
+    "xp": 60,
+    "tags": ["gitops", "argocd", "flux", "service mesh", "istio", "linkerd", "mtls", "envoy"],
+    "title": {
+      "ru": "GitOps (ArgoCD/Flux) и Service Mesh",
+      "en": "GitOps (ArgoCD/Flux) & Service Mesh"
+    },
+    "summary": {
+      "ru": "Как устроена pull-модель деплоя в GitOps и зачем крупным микросервисам нужен Service Mesh (Istio/Linkerd).",
+      "en": "Pull-based GitOps reconciliation and when large microservice fleets adopt a Service Mesh (Istio/Linkerd)."
+    },
+    "analogy": {
+      "ru": "Обычный CI сам толкает правки в кластер (push). В GitOps ArgoCD сам сидит внутри кластера и постоянно сверяет: «а совпадает ли мой кластер с Git-репозиторием?» — если кто-то руками что-то сломал, ArgoCD сам откатит!",
+      "en": "Classic CI pushes changes in. GitOps (ArgoCD) pulls from Git continuously and self-heals any manual drift!"
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Зачем нужны ArgoCD и Istio", "en": "Why ArgoCD & Service Mesh" },
+        "body": {
+          "ru": "ArgoCD/Flux обеспечивают аудит (каждое изменение — это Git-коммит), мгновенный откат и автосинхронизацию. Service Mesh (Istio, Linkerd, Envoy) добавляет mTLS-шифрование, ретраи, таймауты и Canary-трафик между сервисами без правки кода.",
+          "en": "ArgoCD/Flux make Git the single source of truth with instant rollbacks. Service meshes (Istio/Linkerd/Envoy) add mTLS, retries, and traffic splitting transparently."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Менять продовый Kubernetes руками через kubectl edit, когда включён ArgoCD.", "en": "Hand-editing prod with kubectl edit under GitOps." },
+        "good": { "ru": "Правь манифесты только в Git — ArgoCD сам применит и сохранит историю!", "en": "Change manifests in Git only — let ArgoCD sync safely." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Что является главным источником правды в подходе GitOps?", "en": "What is the single source of truth in GitOps?" },
+        "options": [
+          { "ru": "Git-репозиторий с декларативными манифестами", "en": "A Git repository with declarative manifests" },
+          { "ru": "Локальный файл на ноутбуке админа", "en": "A local file on an admin laptop" },
+          { "ru": "История команд bash", "en": "Shell command history" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Контроллер GitOps (ArgoCD/Flux) непрерывно приводит состояние кластера к тому, что описано в Git.", "en": "GitOps controllers constantly reconcile live state to match Git." }
+      }
+    ]
+  }
+]

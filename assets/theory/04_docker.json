@@ -1,0 +1,163 @@
+[
+  {
+    "id": "th-docker-core",
+    "stage": 4,
+    "track": "docker",
+    "code": "DCK-01",
+    "readMinutes": 4,
+    "xp": 55,
+    "diagram": "vm_vs_docker",
+    "tags": ["docker", "container", "image", "exit 137", "oomkill", "run", "logs", "inspect", "stats"],
+    "title": {
+      "ru": "Docker: образы, контейнеры и Exit Codes",
+      "en": "Docker: Images, Containers & Exit Codes"
+    },
+    "summary": {
+      "ru": "Чем контейнер отличается от виртуальной машины, флаги -d/-p/-e/-m и расшифровка Exited (1) vs Exited (137).",
+      "en": "Containers vs VMs, essential -d/-p/-e/-m flags, and decoding Exit 1 vs Exit 137."
+    },
+    "analogy": {
+      "ru": "Образ (Image) — неизменяемый чертёж блюда. Контейнер — само запущенное блюдо в изолированной коробке с общим ядром Linux.",
+      "en": "An Image is the immutable blueprint; a Container is a running isolated instance sharing the host Linux kernel."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Команды на каждый день", "en": "Everyday Docker Commands" },
+        "body": {
+          "ru": "В -p HOST:CONTAINER слева всегда порт хоста, справа — внутри контейнера. Exit 0 = чисто остановился, Exit 1 = ошибка приложения (часто нет ENV), Exit 137 = SIGKILL (обычно OOMKill).",
+          "en": "In -p HOST:CONTAINER, the left port is on your host. Exit 0 = clean stop, Exit 1 = app error (check ENV), Exit 137 = SIGKILL (usually OOMKill)."
+        },
+        "commands": [
+          { "cmd": "docker run -d --name web -p 8080:80 nginx", "note": { "ru": "Фон + имя + проброс порта", "en": "Detached + name + port map" } },
+          { "cmd": "docker ps -a && docker logs web", "note": { "ru": "Все контейнеры и вывод логов", "en": "All containers & logs" } },
+          { "cmd": "docker inspect web && docker stats", "note": { "ru": "Конфиг и живой расход RAM/CPU", "en": "Config & live RAM/CPU usage" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Запустить контейнер без -p и пытаться открыть localhost.", "en": "Forgetting -p when exposing a web container." },
+        "good": { "ru": "Всегда явно пробрасывай порт: -p 8080:80.", "en": "Explicitly map ports via -p HOST:CONTAINER." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Что чаще всего означает Exit Code 137 у контейнера?", "en": "What does container Exit Code 137 usually indicate?" },
+        "options": [
+          { "ru": "Убит сигналом SIGKILL (чаще всего OOMKill — нехватка памяти)", "en": "Killed by SIGKILL (typically out-of-memory / OOMKill)" },
+          { "ru": "Успешное завершение", "en": "Clean shutdown" },
+          { "ru": "Отсутствует README", "en": "Missing README" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "137 = 128 + 9 (SIGKILL). Проверь лимиты RAM и dmesg.", "en": "137 = 128 + 9 (SIGKILL). Check memory limits and dmesg." }
+      }
+    ],
+    "relatedLevels": ["docker-01", "docker-02"]
+  },
+  {
+    "id": "th-dockerfile",
+    "stage": 4,
+    "track": "docker",
+    "code": "DCK-02",
+    "readMinutes": 4,
+    "xp": 55,
+    "tags": ["dockerfile", "multi-stage", "layer", "cache", "dockerignore", "non-root", "podman"],
+    "title": {
+      "ru": "Dockerfile: слои, кэш и multi-stage сборки",
+      "en": "Dockerfile: Layers, Cache & Multi-Stage"
+    },
+    "summary": {
+      "ru": "Как собирать быстрые, лёгкие и безопасные образы: порядок инструкций, .dockerignore, multi-stage и запуск не от root.",
+      "en": "Building fast, tiny, secure images: layer caching, .dockerignore, multi-stage builds, and non-root USER."
+    },
+    "analogy": {
+      "ru": "Dockerfile похож на слоёный пирог: меняешь верхний слой — нижние берутся из кэша мгновенно. А multi-stage выбрасывает компилятор и инструменты сборки, оставляя в финальной коробке только готовый бинарник.",
+      "en": "A Dockerfile is a layer cake: unchanged lower layers hit cache instantly. Multi-stage drops the build toolchain, shipping only the compiled binary."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "5 золотых правил Dockerfile", "en": "5 Golden Dockerfile Rules" },
+        "body": {
+          "ru": "1) Копируй package.json/requirements.txt ДО остального кода (чтобы кэшировались зависимости). 2) Создавай .dockerignore (исключай node_modules, .git, .env). 3) Используй multi-stage сборки. 4) Запускай процесс от обычного USER (не root!). 5) Фиксируй тег базового образа (node:20-alpine).",
+          "en": "1) Copy dependency manifests before app code. 2) Add .dockerignore (.git, node_modules, .env). 3) Use multi-stage builds. 4) Run as non-root USER. 5) Pin base image tags (e.g. node:20-alpine)."
+        },
+        "commands": [
+          { "cmd": "docker build -t myapp:1.0.0 .", "note": { "ru": "Собрать образ с явным тегом", "en": "Build image with explicit tag" } },
+          { "cmd": "docker history myapp:1.0.0", "note": { "ru": "Посмотреть вес каждого слоя", "en": "Inspect size of every layer" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Делать COPY . . до npm install — любое изменение одной буквы в коде заново качает пакеты.", "en": "Running COPY . . before dependency install — breaks cache on every edit." },
+        "good": { "ru": "Сначала COPY package*.json ., затем RUN npm ci, и только потом COPY . ..", "en": "COPY manifests first, install deps, then COPY remaining source." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Зачем в Dockerfile используют multi-stage build?", "en": "Why use multi-stage builds in Dockerfiles?" },
+        "options": [
+          { "ru": "Чтобы финальный образ был намного меньше и безопаснее (без компилятора)", "en": "To keep the final image tiny & safer without build tools" },
+          { "ru": "Чтобы запускать Windows-игры", "en": "To run Windows games" },
+          { "ru": "Чтобы отключить кэш навсегда", "en": "To disable caching forever" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Первый этап собирает артефакт, второй копирует только его в чистый slim/alpine образ.", "en": "Stage 1 builds the artifact; stage 2 copies only the runtime output." }
+      }
+    ]
+  },
+  {
+    "id": "th-docker-compose",
+    "stage": 4,
+    "track": "docker",
+    "code": "DCK-03",
+    "readMinutes": 3,
+    "xp": 55,
+    "tags": ["docker compose", "volume", "network", "dns", "prune", "postgres", "redis", "yml"],
+    "title": {
+      "ru": "Docker Compose: сеть, DNS и Volumes",
+      "en": "Docker Compose: Networking & Volumes"
+    },
+    "summary": {
+      "ru": "Запуск многосервисных стеков (app + db + redis), почему localhost ломает связь и защита данных через named volumes.",
+      "en": "Multi-container stacks (app + db + redis), why localhost fails inside Compose, and persistent named volumes."
+    },
+    "analogy": {
+      "ru": "Compose — план целого дома: каждая служба живёт в своей комнате и обращается к соседу по имени сервиса (db), а named volume — несгораемый сейф, который остаётся после ремонта.",
+      "en": "Compose is an apartment blueprint: rooms call neighbors by service name (db), and named volumes are fireproof safes."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Сеть и сохранность данных", "en": "Networking & Persistence" },
+        "body": {
+          "ru": "Сервис app стучится в базу через DB_HOST=db (встроенный DNS Docker), а не localhost. Без секции volumes любая пересборка базы сотрёт данные! Чистить старые образы помогает docker image prune.",
+          "en": "Connect app to Postgres with DB_HOST=db (Compose DNS), never localhost. Without a named volume, recreating the DB wipes data. Reclaim disk with docker image prune."
+        },
+        "commands": [
+          { "cmd": "docker compose up -d", "note": { "ru": "Поднять/обновить весь стек", "en": "Start or update the whole stack" } },
+          { "cmd": "docker compose logs -f app", "note": { "ru": "Живые логи сервиса app", "en": "Stream app service logs" } },
+          { "cmd": "docker image prune -a", "note": { "ru": "Удалить неиспользуемые образы", "en": "Remove unused images" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Запускать docker compose down -v на проде (флаг -v удаляет все volumes с базой!).", "en": "Running docker compose down -v on prod (-v deletes data volumes!)." },
+        "good": { "ru": "Используй просто docker compose down без -v и делай регулярные бэкапы.", "en": "Drop -v in production and maintain verified backups." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Что передавать в DB_HOST, если сервис базы в docker-compose.yml назван db?", "en": "What value should app set for DB_HOST when Postgres service is named db?" },
+        "options": [
+          { "ru": "db", "en": "db" },
+          { "ru": "localhost", "en": "localhost" },
+          { "ru": "127.0.0.1", "en": "127.0.0.1" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Внутренний DNS сети Compose автоматически разрешает имя db в IP контейнера базы.", "en": "Compose DNS resolves service names directly inside the bridge network." }
+      }
+    ],
+    "relatedLevels": ["docker-03"]
+  }
+]

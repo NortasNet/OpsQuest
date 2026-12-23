@@ -97,6 +97,29 @@ class _TheoryLessonScreenState extends State<TheoryLessonScreen> {
               ],
             ),
             actions: [
+              IconButton(
+                tooltip: s.savedOnly,
+                onPressed: () async {
+                  HapticFeedback.selectionClick();
+                  await widget.store.toggleBookmark(lesson.id);
+                  if (!context.mounted) return;
+                  final nowSaved = widget.store.bookmarkedLessons.contains(lesson.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(nowSaved ? s.bookmarkAdded : s.bookmarkRemoved),
+                      duration: const Duration(milliseconds: 1100),
+                    ),
+                  );
+                },
+                icon: Icon(
+                  widget.store.bookmarkedLessons.contains(lesson.id)
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: widget.store.bookmarkedLessons.contains(lesson.id)
+                      ? OpsColors.amber
+                      : OpsColors.textMuted,
+                ),
+              ),
               if (mastered)
                 Padding(
                   padding: const EdgeInsets.only(right: 12),

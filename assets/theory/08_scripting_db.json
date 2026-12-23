@@ -1,0 +1,154 @@
+[
+  {
+    "id": "th-python-go",
+    "stage": 8,
+    "track": "code",
+    "code": "DEV-01",
+    "readMinutes": 3,
+    "xp": 50,
+    "tags": ["python", "go", "golang", "scripting", "api", "rest", "json", "yaml", "automation"],
+    "title": {
+      "ru": "Python и Go для DevOps-инженера",
+      "en": "Python & Go for DevOps Engineers"
+    },
+    "summary": {
+      "ru": "Сколько программирования реально нужно девопсу, когда хватает Bash, когда брать Python и почему Kubernetes написан на Go.",
+      "en": "How much coding DevOps actually needs: Bash vs Python vs Go in real automation work."
+    },
+    "analogy": {
+      "ru": "Bash — швейцарский нож для быстрых задач до 50 строк. Python — удобный шуруповёрт (API, парсинг, облачные SDK). Go — промышленный станок для быстрых CLI-утилит и операторов K8s.",
+      "en": "Bash = pocketknife (<50 lines). Python = power drill (APIs, bots, cloud SDKs). Go = industrial lathe (fast single-binary CLIs & K8s operators)."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Что учить в первую очередь", "en": "What to Learn First" },
+        "body": {
+          "ru": "Сфокусируйся на практике: HTTP-запросы (requests/httpx), разбор JSON/YAML, работа с файлами и аргументами CLI, обработка ошибок, работа с AWS/Telegram API. Алгоритмические олимпиады для DevOps не обязательны!",
+          "en": "Focus on practical scripting: HTTP API calls, JSON/YAML parsing, CLI flags, retries, and cloud SDKs. Deep leetcode algorithms aren't the priority."
+        }
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Писать 500-строчный комбайн на Bash со сложным JSON и словарями.", "en": "Building a 500-line Bash script juggling nested JSON." },
+        "good": { "ru": "Переросла логика 50 строк — смело переходи на Python или Go!", "en": "Once logic outgrows ~50 lines, switch to Python or Go." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой язык особенно популярен для создания Kubernetes-инструментов (kubectl, Helm, Terraform, Docker)?", "en": "Which language powers Docker, Kubernetes, Helm, and Terraform?" },
+        "options": [
+          { "ru": "Go (Golang)", "en": "Go (Golang)" },
+          { "ru": "PHP", "en": "PHP" },
+          { "ru": "Pascal", "en": "Pascal" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Go компилируется в один быстрый бинарник без внешних зависимостей — идеал для облачной инфраструктуры.", "en": "Go compiles into fast, self-contained static binaries ideal for cloud-native tooling." }
+      }
+    ]
+  },
+  {
+    "id": "th-databases-ops",
+    "stage": 8,
+    "track": "db",
+    "code": "DB-01",
+    "readMinutes": 4,
+    "xp": 55,
+    "tags": ["postgres", "postgresql", "mysql", "redis", "backup", "pg_dump", "replication", "restore", "sql"],
+    "title": {
+      "ru": "Базы данных глазами сисадмина: бэкапы и репликация",
+      "en": "Databases for Ops: Backups & Replication"
+    },
+    "summary": {
+      "ru": "Правило бэкапов 3-2-1, разница между бэкапом и репликацией и почему непроверенный бэкап = отсутствие бэкапа.",
+      "en": "The 3-2-1 backup rule, replication vs backups, and why untested backups don't count."
+    },
+    "analogy": {
+      "ru": "Репликация копирует ошибку DROP TABLE на все серверы за 0.01 секунды! А бэкап — это снимок прошлого, который реально спасёт данные.",
+      "en": "Replication copies DROP TABLE to every replica in 10ms — only point-in-time backups save you from human mistakes!"
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Правило 3-2-1", "en": "The 3-2-1 Backup Rule" },
+        "body": {
+          "ru": "3 копии данных, на 2 разных носителях/хранилищах, минимум 1 копия — удалённо (off-site, напр. S3 в другом регионе). Раз в месяц обязательно тестируй восстановление на чистый стенд!",
+          "en": "3 copies, 2 storage types, at least 1 off-site (e.g., S3 in another region). Test restoring to a fresh server regularly!"
+        },
+        "commands": [
+          { "cmd": "pg_dump -Fc mydb > backup.dump", "note": { "ru": "Создать сжатый дамп PostgreSQL", "en": "Create compressed Postgres dump" } },
+          { "cmd": "pg_restore -d mydb_test backup.dump", "note": { "ru": "Проверить восстановление на тестовой БД", "en": "Verify restore on a test DB" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Хранить бэкапы на том же диске, что и саму базу данных.", "en": "Storing backups on the same disk as the database." },
+        "good": { "ru": "Всегда отправляй зашифрованные бэкапы на отдельное удалённое S3-хранилище.", "en": "Ship encrypted backups off-host to separate object storage." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Почему репликация НЕ заменяет резервное копирование (бэкапы)?", "en": "Why does replication NOT replace backups?" },
+        "options": [
+          { "ru": "Случайное удаление данных мгновенно копируется на реплику", "en": "Accidental deletes replicate instantly to replicas" },
+          { "ru": "Репликация работает только в понедельник", "en": "Replication only runs Mondays" },
+          { "ru": "Бэкапы ускоряют SQL-запросы", "en": "Backups speed up SQL queries" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "Репликация повышает доступность (HA), а бэкапы защищают от потери данных и ошибок человека.", "en": "Replication gives high availability; backups recover from corruption and deletes." }
+      }
+    ]
+  },
+  {
+    "id": "th-virt-storage",
+    "stage": 8,
+    "track": "services",
+    "code": "SYS-01",
+    "readMinutes": 3,
+    "xp": 50,
+    "tags": ["kvm", "proxmox", "vmware", "lvm", "raid", "zfs", "nfs", "iops", "virtualization"],
+    "title": {
+      "ru": "Виртуализация, RAID, LVM и хранение данных",
+      "en": "Virtualization, RAID, LVM & Storage"
+    },
+    "summary": {
+      "ru": "KVM/Proxmox для домашней лабы, отличие RAID 1 vs RAID 0 vs RAID 10 и зачем нужен LVM на Linux-серверах.",
+      "en": "KVM/Proxmox for homelabs, RAID 0/1/10 trade-offs, and resizing disks live with LVM."
+    },
+    "analogy": {
+      "ru": "LVM — гибкие перегородки в офисе: если разделу /var тесно, можно добавить место без полной переустановки сервера и переразметки диска.",
+      "en": "LVM gives you movable partition walls — expand /var online without wiping or reinstalling the server."
+    },
+    "sections": [
+      {
+        "heading": { "ru": "Кратко про RAID", "en": "RAID in 20 Seconds" },
+        "body": {
+          "ru": "RAID 0 — скорость без защиты (умрёт 1 диск → потеряешь всё). RAID 1 — зеркало (1+1 диск, надёжно). RAID 10 — и скорость, и защита (минимум 4 диска). Помни: RAID тоже не заменяет бэкап!",
+          "en": "RAID 0 = speed, zero redundancy. RAID 1 = mirror (survives 1 failure). RAID 10 = speed + redundancy (4+ drives). Still not a backup!"
+        },
+        "commands": [
+          { "cmd": "lsblk -f", "note": { "ru": "Дерево дисков, разделов и файловых систем", "en": "Disks, partitions & filesystem tree" } },
+          { "cmd": "cat /proc/mdstat", "note": { "ru": "Статус программного RAID (mdadm)", "en": "Software RAID health check" } }
+        ]
+      }
+    ],
+    "pitfalls": [
+      {
+        "bad": { "ru": "Путать RAID 1 с резервным копированием.", "en": "Treating RAID 1 as a backup solution." },
+        "good": { "ru": "RAID спасает только от физической поломки диска, но не от вируса или rm -rf.", "en": "RAID guards against dead hardware — not accidental deletes or ransomware." }
+      }
+    ],
+    "quiz": [
+      {
+        "question": { "ru": "Какой уровень RAID НЕ даёт никакой защиты при отказе одного диска?", "en": "Which RAID level offers zero fault tolerance if one drive dies?" },
+        "options": [
+          { "ru": "RAID 0", "en": "RAID 0" },
+          { "ru": "RAID 1", "en": "RAID 1" },
+          { "ru": "RAID 10", "en": "RAID 10" }
+        ],
+        "correctIndex": 0,
+        "explanation": { "ru": "RAID 0 (striping) распределяет блоки ради скорости — выход из строя любого диска ведёт к полной потере массива.", "en": "RAID 0 stripes data without redundancy; one dead drive loses the array." }
+      }
+    ]
+  }
+]

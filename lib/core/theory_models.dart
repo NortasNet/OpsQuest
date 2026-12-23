@@ -2,14 +2,16 @@ import 'i18n.dart';
 
 class TheoryLesson {
   final String id;
-  final String track; // linux, services, networking, docker, cicd, sre
+  final String track; // linux, services, git, networking, security, docker, cloud, iac, cicd, k8s, obs, code, db, sre
+  final int stage; // 1..8 roadmap stage
   final String code; // short badge like LNX-01
   final int readMinutes;
   final int xpReward;
   final LocalizedText title;
   final LocalizedText summary;
   final LocalizedText analogy;
-  final String? diagramType; // fs_tree, perms_rwx, request_flow, vm_vs_docker, cicd_pipe, golden_signals
+  final String? diagramType;
+  final List<String> tags;
   final List<TheorySection> sections;
   final List<TheoryPitfall> pitfalls;
   final List<TheoryQuiz> quiz;
@@ -18,6 +20,7 @@ class TheoryLesson {
   const TheoryLesson({
     required this.id,
     required this.track,
+    this.stage = 1,
     required this.code,
     required this.readMinutes,
     required this.xpReward,
@@ -25,6 +28,7 @@ class TheoryLesson {
     required this.summary,
     required this.analogy,
     this.diagramType,
+    this.tags = const [],
     required this.sections,
     required this.pitfalls,
     required this.quiz,
@@ -34,6 +38,7 @@ class TheoryLesson {
   factory TheoryLesson.fromJson(Map<String, dynamic> j) => TheoryLesson(
         id: j['id'].toString(),
         track: j['track'].toString(),
+        stage: (j['stage'] as num?)?.toInt() ?? 1,
         code: (j['code'] ?? 'OPS').toString(),
         readMinutes: (j['readMinutes'] as num?)?.toInt() ?? 3,
         xpReward: (j['xp'] as num?)?.toInt() ?? 40,
@@ -41,6 +46,9 @@ class TheoryLesson {
         summary: LocalizedText.fromJson(j['summary']),
         analogy: LocalizedText.fromJson(j['analogy']),
         diagramType: j['diagram']?.toString(),
+        tags: (j['tags'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(),
         sections: (j['sections'] as List<dynamic>? ?? const [])
             .map((e) => TheorySection.fromJson(e as Map<String, dynamic>))
             .toList(),

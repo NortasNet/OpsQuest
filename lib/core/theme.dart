@@ -96,20 +96,36 @@ const monoStyle = TextStyle(
 Color moduleAccent(String mod) => switch (mod) {
       'linux' => OpsColors.emerald,
       'services' => OpsColors.cyan,
+      'git' => const Color(0xFFF97316),
       'networking' => OpsColors.amber,
+      'security' => const Color(0xFFF43F5E),
       'docker' => OpsColors.violet,
+      'cloud' => const Color(0xFF38BDF8),
+      'iac' => const Color(0xFF818CF8),
       'cicd' => OpsColors.rose,
+      'k8s' => const Color(0xFF60A5FA),
+      'obs' => const Color(0xFF2DD4BF),
       'sre' => const Color(0xFF2DD4BF),
+      'code' => const Color(0xFFA3E635),
+      'db' => const Color(0xFFFBBF24),
       _ => OpsColors.emerald,
     };
 
 IconData moduleGlyph(String mod) => switch (mod) {
       'linux' => Icons.terminal_rounded,
       'services' => Icons.settings_suggest_rounded,
+      'git' => Icons.call_split_rounded,
       'networking' => Icons.lan_rounded,
+      'security' => Icons.shield_rounded,
       'docker' => Icons.inventory_2_rounded,
+      'cloud' => Icons.cloud_rounded,
+      'iac' => Icons.layers_rounded,
       'cicd' => Icons.rocket_launch_rounded,
+      'k8s' => Icons.hub_rounded,
+      'obs' => Icons.monitor_heart_rounded,
       'sre' => Icons.monitor_heart_rounded,
+      'code' => Icons.code_rounded,
+      'db' => Icons.storage_rounded,
       _ => Icons.code_rounded,
     };
 

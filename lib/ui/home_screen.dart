@@ -169,7 +169,7 @@ class _HomeTab extends StatelessWidget {
                             border: Border.all(color: OpsColors.emerald.withValues(alpha: 0.4)),
                           ),
                           child: Text(
-                            'v1.1',
+                            'v1.2',
                             style: monoStyle.copyWith(fontSize: 9.5, color: OpsColors.emerald, fontWeight: FontWeight.w700),
                           ),
                         ),

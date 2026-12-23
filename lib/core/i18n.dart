@@ -211,6 +211,39 @@ class Strings {
   String get lessonXpToast => isRu ? 'Урок изучен!' : 'Lesson mastered!';
   String get filterAll => isRu ? 'Все' : 'All';
   String get visualMap => isRu ? 'Визуальная схема' : 'Visual diagram';
+  String get searchLessons =>
+      isRu ? 'Поиск темы или команды (напр. terraform, k8s, ssh)...' : 'Search topic or command (e.g. terraform, k8s, ssh)...';
+  String get savedOnly => isRu ? 'Закладки' : 'Saved';
+  String get nothingFound => isRu ? 'Ничего не найдено' : 'No matching lessons';
+  String get roadmapSubtitle => isRu
+      ? 'Полный путь по roadmap.sh/devops: от Linux до K8s и SRE'
+      : 'Full roadmap.sh/devops path: Linux to K8s & SRE';
+  String get bookmarkAdded => isRu ? 'Добавлено в закладки' : 'Saved to bookmarks';
+  String get bookmarkRemoved => isRu ? 'Убрано из закладок' : 'Removed from bookmarks';
+
+  String stageTitle(int stage) => switch (stage) {
+        1 => isRu ? 'Этап 1 · ОС Linux и Bash' : 'Stage 1 · Linux OS & Bash',
+        2 => isRu ? 'Этап 2 · Процессы, systemd и Git' : 'Stage 2 · Services & Git',
+        3 => isRu ? 'Этап 3 · Сети, безопасность и веб' : 'Stage 3 · Networking & Security',
+        4 => isRu ? 'Этап 4 · Docker и контейнеры' : 'Stage 4 · Docker & Containers',
+        5 => isRu ? 'Этап 5 · Облака, IaC и секреты' : 'Stage 5 · Cloud, IaC & Secrets',
+        6 => isRu ? 'Этап 6 · CI/CD, Kubernetes и GitOps' : 'Stage 6 · CI/CD, K8s & GitOps',
+        7 => isRu ? 'Этап 7 · Мониторинг, логи и SRE' : 'Stage 7 · Observability & SRE',
+        8 => isRu ? 'Этап 8 · Код, БД и железо' : 'Stage 8 · Scripting, DB & Storage',
+        _ => 'Stage $stage',
+      };
+
+  String stageShort(int stage) => switch (stage) {
+        1 => '1. Linux',
+        2 => isRu ? '2. Git и Svc' : '2. Git & Svc',
+        3 => isRu ? '3. Сети' : '3. Net & Sec',
+        4 => '4. Docker',
+        5 => isRu ? '5. Облака' : '5. Cloud/IaC',
+        6 => '6. CI & K8s',
+        7 => isRu ? '7. SRE/Логи' : '7. Obs/SRE',
+        8 => isRu ? '8. Код/БД' : '8. Code/DB',
+        _ => '$stage',
+      };
 }
 
 class AppLocaleController extends ChangeNotifier {
